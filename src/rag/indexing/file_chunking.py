@@ -6,7 +6,6 @@ from tqdm import tqdm
 
 
 def build_line_starts(source: str) -> list[int]:
-    """Calcule l'index caractère de début de chaque ligne (ligne 1 = index 0)."""
     line_starts: list[int] = [0]
     for line in source.splitlines(keepends=True):
         line_starts.append(line_starts[-1] + len(line))
@@ -14,7 +13,6 @@ def build_line_starts(source: str) -> list[int]:
 
 
 def create_ast_nodes(content: str) -> list[ast.AST]:
-    """Retourne les fonctions et classes de premier niveau d'un code Python."""
     try:
         tree = ast.parse(content)
     except SyntaxError:
@@ -34,7 +32,6 @@ def slice_node(
     node: ast.AST,
     line_starts: list[int],
 ) -> dict[str, int | str] | None:
-    """Extrait le texte et les bornes caractères d'un nœud AST."""
     lineno = getattr(node, "lineno", None)
     col_offset = getattr(node, "col_offset", None)
     end_lineno = getattr(node, "end_lineno", None)
@@ -68,7 +65,6 @@ def split_span(
     max_chunk_size: int = 2000,
     overlap: int = 200,
 ) -> list[tuple[int, int, str]]:
-    """Découpe [start, end) en sous-tranches de taille <= max_chunk_size."""
     if max_chunk_size <= 0 or end <= start:
         return []
 
@@ -95,10 +91,9 @@ def chunk_py(
     overlap: int = 200,
     output_path: Path | None = None,
 ) -> list[dict[str, int | str]]:
-    """Extrait et borne les blocs AST de chaque fichier Python."""
     chunks: list[dict[str, int | str]] = []
 
-    iterator = tqdm(py_files, desc="chunking files...")
+    iterator = tqdm(py_files, desc="chunking py files...")
 
     for file_path in iterator:
         try:
@@ -133,6 +128,128 @@ def chunk_py(
                     {
                         "file_path": str(file_path),
                         "name": node_name,
+                        "part": part_idx,
+                        "start": sub_start,
+                        "end": sub_end,
+                        "text": sub_text,
+                    }
+                )
+
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(
+            json.dumps(chunks, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+    return chunks
+
+
+def _is_markdown_heading(line: str) -> bool:
+    clean = line.lstrip(" ")
+
+    if not clean.startswith("#"):
+        return False
+
+    title_lvl = len(clean) - len(clean.lstrip("#"))
+
+    if title_lvl < 1 or title_lvl > 6:
+        return False
+
+    rest = clean[title_lvl:]
+
+    if not rest:
+        return True
+
+    return rest[0].isspace()
+
+
+def _split_markdown_span(
+    source: str,
+    start: int,
+    end: int,
+    max_chunk_size: int = 2000,
+    overlap: int = 150,
+) -> list[tuple[int, int, str]]:
+    if max_chunk_size <= 0 or end <= start:
+        return []
+
+    safe_overlap = max(0, min(overlap, max_chunk_size // 2))
+    slices: list[tuple[int, int, str]] = []
+    cursor = start
+
+    while cursor < end:
+        chunk_end = min(cursor + max_chunk_size, end)
+        slices.append((cursor, chunk_end, source[cursor:chunk_end]))
+
+        if chunk_end >= end:
+            break
+
+        next_cursor = chunk_end - safe_overlap
+        cursor = max(cursor + 1, next_cursor)
+
+    return slices
+
+
+def chunk_md(
+    md_files: list[Path],
+    max_chunk_size: int = 2000,
+    overlap: int = 150,
+    output_path: Path | None = None,
+) -> list[dict[str, int | str]]:
+    chunks: list[dict[str, int | str]] = []
+    iterator = tqdm(md_files, desc="Chunking md files...")
+
+    for file_path in iterator:
+        try:
+            content = file_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+
+        if not content:
+            continue
+
+        sections: list[tuple[int, int, str]] = []
+        section_start = 0
+        cursor = 0
+        has_content = False
+
+        for line in content.splitlines(keepends=True):
+            line_len = len(line)
+            if _is_markdown_heading(line) and has_content:
+                sections.append(
+                    (section_start, cursor, content[section_start:cursor])
+                )
+                section_start = cursor
+
+            cursor += line_len
+            has_content = True
+
+        if has_content and cursor > section_start:
+            sections.append(
+                (section_start, cursor, content[section_start:cursor])
+            )
+
+        for sec_start, sec_end, sec_text in sections:
+            title = (
+                sec_text.splitlines()[0].strip()
+                if sec_text.strip()
+                else file_path.name
+            )
+            sub_slices = _split_markdown_span(
+                content,
+                sec_start,
+                sec_end,
+                max_chunk_size=max_chunk_size,
+                overlap=overlap,
+            )
+            for part_idx, (sub_start, sub_end, sub_text) in enumerate(
+                sub_slices
+            ):
+                chunks.append(
+                    {
+                        "file_path": str(file_path),
+                        "name": title,
                         "part": part_idx,
                         "start": sub_start,
                         "end": sub_end,
