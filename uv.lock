@@ -528,10 +528,14 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "bm25" },
+    { name = "tqdm" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "bm25", specifier = ">=0.3.16" }]
+requires-dist = [
+    { name = "bm25", specifier = ">=0.3.16" },
+    { name = "tqdm", specifier = ">=4.70.1" },
+]
 
 [[package]]
 name = "rich"
