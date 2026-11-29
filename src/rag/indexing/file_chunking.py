@@ -1,3 +1,4 @@
+from rag.models import MinimalSource
 import json
 from pathlib import Path
 
@@ -56,8 +57,8 @@ def chunk_py(
                         "file_path": str(file_path),
                         "name": node_name,
                         "part": part_idx,
-                        "start": sub_start,
-                        "end": sub_end,
+                        "first_character_index": sub_start,
+                        "last_character_index": sub_end,
                         "text": sub_text,
                     }
                 )
@@ -124,8 +125,8 @@ def chunk_md(
                         "file_path": str(file_path),
                         "name": title,
                         "part": part_idx,
-                        "start": sub_start,
-                        "end": sub_end,
+                        "first_character_index": sub_start,
+                        "last_character_index": sub_end,
                         "text": sub_text,
                     }
                 )
@@ -142,3 +143,15 @@ def create_json_file(
 
     with open(output_path.name, "a") as f:
         f.write(json.dumps(all_chunks, indent=2, ensure_ascii=False))
+
+
+def create_sources(json_file_content: str) -> list[MinimalSource]:
+    parsed = json.loads(json_file_content)
+    source_list: list[MinimalSource] = []
+
+    iterator = tqdm(parsed, desc="Creation of sources...")
+
+    for chunk in iterator:
+        source_list.append(MinimalSource(**chunk))
+
+    return source_list
