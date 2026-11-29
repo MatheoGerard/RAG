@@ -15,8 +15,9 @@ if __name__ == "__main__":
 
     py_files, md_files = idx.find_files("data")
 
-    idx.chunk_py(py_files, output_path=json_path)
-    idx.chunk_md(md_files, output_path=json_path)
+    idx.create_json_file(
+        idx.chunk_py(py_files), idx.chunk_md(md_files), json_path
+    )
 
     with open("chunks.json", "r") as f:
         valid.check_size(f.read(), 2000)
