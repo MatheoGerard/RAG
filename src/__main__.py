@@ -4,6 +4,7 @@ import rag
 import rag.BM25 as bm25
 import rag.indexing as idx
 import rag.models as model
+import rag.parsing as pars
 import verification as valid
 
 
@@ -25,6 +26,11 @@ def find_token_frequencie_in_file(
 
 
 if __name__ == "__main__":
+    question_file: Path = Path("questions.json")
+    all_questions: list[model.UnansweredQuestion] = pars.define_questions(
+        question_file
+    )
+
     question: str = "How to configure OpenAI server?"
 
     json_path: Path = Path("chunks.json")
