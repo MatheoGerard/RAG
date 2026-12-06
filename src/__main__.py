@@ -31,8 +31,6 @@ if __name__ == "__main__":
         question_file
     )
 
-    question: str = "How to configure OpenAI server?"
-
     json_path: Path = Path("chunks.json")
     json_path.unlink(True)
     json_path = Path("chunks.json")
@@ -62,7 +60,7 @@ if __name__ == "__main__":
         [source.token_len for source in sources]
     ) / len(sources)
 
-    question_tokens: list[str] = idx.chunk_question(question)
+    question_tokens: list[str] = idx.chunk_question(all_questions[0].question)
 
     score_chunks: list[tuple[float, model.MinimalSource]] = (
         bm25.apply_bm25_on_all_sources(
@@ -78,4 +76,9 @@ if __name__ == "__main__":
     top_chunks: list[model.MinimalSource] = [
         chunk for _, chunk in score_chunks[:5]
     ]
-    print(top_chunks[0].text)
+
+    result: model.MinimalSearchResults = model.MinimalSearchResults(
+        question_id=all_questions[0].question_id,
+        question=all_questions[0].question,
+        retrieved_sources=top_chunks,
+    )
