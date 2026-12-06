@@ -89,3 +89,7 @@ def chunk_tokenization(sources: list[MinimalSource]) -> None:
         tokens: list[str] = cut_camel(find_words(chunk.text))
         chunk.token_freq = Counter(tokens)
         chunk.token_len = len(tokens)
+
+
+def chunk_question(question: str) -> list[str]:
+    return cut_camel(find_words(question))

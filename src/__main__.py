@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import rag
+import rag.BM25 as bm25
 import rag.indexing as idx
 import rag.models as model
 import verification as valid
@@ -24,6 +25,8 @@ def find_token_frequencie_in_file(
 
 
 if __name__ == "__main__":
+    question: str = "How to configure OpenAI server?"
+
     json_path: Path = Path("chunks.json")
     json_path.unlink(True)
     json_path = Path("chunks.json")
@@ -47,7 +50,26 @@ if __name__ == "__main__":
         sources = idx.create_sources(f.read())
 
     idx.chunk_tokenization(sources)
+    doc_freq = find_token_frequencie_in_file(sources)
 
     average_chunk_token_lenght: float = sum(
         [source.token_len for source in sources]
     ) / len(sources)
+
+    question_tokens: list[str] = idx.chunk_question(question)
+
+    score_chunks: list[tuple[float, model.MinimalSource]] = (
+        bm25.apply_bm25_on_all_sources(
+            sources,
+            doc_freq,
+            question_tokens,
+            len(sources),
+            average_chunk_token_lenght,
+        )
+    )
+
+    score_chunks.sort(key=lambda pair: pair[0], reverse=True)
+    top_chunks: list[model.MinimalSource] = [
+        chunk for _, chunk in score_chunks[:5]
+    ]
+    print(top_chunks[0].text)
