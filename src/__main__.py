@@ -1,11 +1,48 @@
 from pathlib import Path
 
 import rag
+
 import rag.BM25 as bm25
 import rag.indexing as idx
 import rag.models as model
 import rag.parsing as pars
 import verification as valid
+
+
+def create_all_search_results(
+    all_qestions: list[model.UnansweredQuestion],
+    sources: list[model.MinimalSource],
+    doc_freq: dict[str, int],
+    average_chunk_token_lenght: float,
+) -> list[model.MinimalSearchResults]:
+    search_results: list[model.MinimalSearchResults] = []
+
+    for question in all_qestions:
+        question_tokens: list[str] = idx.chunk_question(question.question)
+
+        score_chunks: list[tuple[float, model.MinimalSource]] = (
+            bm25.apply_bm25_on_all_sources(
+                sources,
+                doc_freq,
+                question_tokens,
+                len(sources),
+                average_chunk_token_lenght,
+            )
+        )
+        score_chunks.sort(key=lambda pair: pair[0], reverse=True)
+        top_chunks: list[model.MinimalSource] = [
+            chunk for _, chunk in score_chunks[:5]
+        ]
+
+        search_results.append(
+            model.MinimalSearchResults(
+                question_id=question.question_id,
+                question=question.question,
+                retrieved_sources=top_chunks,
+            )
+        )
+
+    return search_results
 
 
 def find_token_frequencie_in_file(
@@ -60,25 +97,34 @@ if __name__ == "__main__":
         [source.token_len for source in sources]
     ) / len(sources)
 
-    question_tokens: list[str] = idx.chunk_question(all_questions[0].question)
+    # question_tokens: list[str] = idx.chunk_question(all_questions[0].question)
+    #
+    # score_chunks: list[tuple[float, model.MinimalSource]] = (
+    #     bm25.apply_bm25_on_all_sources(
+    #         sources,
+    #         doc_freq,
+    #         question_tokens,
+    #         len(sources),
+    #         average_chunk_token_lenght,
+    #     )
+    # )
+    #
+    # score_chunks.sort(key=lambda pair: pair[0], reverse=True)
+    # top_chunks: list[model.MinimalSource] = [
+    #     chunk for _, chunk in score_chunks[:5]
+    # ]
+    #
+    # result: model.MinimalSearchResults = model.MinimalSearchResults(
+    #     question_id=all_questions[0].question_id,
+    #     question=all_questions[0].question,
+    #     retrieved_sources=top_chunks,
+    # )
 
-    score_chunks: list[tuple[float, model.MinimalSource]] = (
-        bm25.apply_bm25_on_all_sources(
-            sources,
-            doc_freq,
-            question_tokens,
-            len(sources),
-            average_chunk_token_lenght,
+    search_results: list[model.MinimalSearchResults] = (
+        create_all_search_results(
+            all_questions, sources, doc_freq, average_chunk_token_lenght
         )
     )
 
-    score_chunks.sort(key=lambda pair: pair[0], reverse=True)
-    top_chunks: list[model.MinimalSource] = [
-        chunk for _, chunk in score_chunks[:5]
-    ]
-
-    result: model.MinimalSearchResults = model.MinimalSearchResults(
-        question_id=all_questions[0].question_id,
-        question=all_questions[0].question,
-        retrieved_sources=top_chunks,
-    )
+    print(search_results[0].question)
+    print(search_results[0].retrieved_sources[0].file_path)
