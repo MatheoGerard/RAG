@@ -1,12 +1,23 @@
+import fire
+import rag.cli as cli
 from pathlib import Path
 
 import rag
 
 import rag.BM25 as bm25
+from rag.cli.rag_cli import RagCli
 import rag.indexing as idx
 import rag.models as model
 import rag.parsing as pars
 import verification as valid
+
+
+def create_Student_search_results(
+    search_result: list[model.MinimalSearchResults], nb_sources: int
+) -> model.StudentSearchResults:
+    return model.StudentSearchResults(
+        search_results=search_result, k=nb_sources
+    )
 
 
 def create_all_search_results(
@@ -14,6 +25,7 @@ def create_all_search_results(
     sources: list[model.MinimalSource],
     doc_freq: dict[str, int],
     average_chunk_token_lenght: float,
+    nb_sources: int,
 ) -> list[model.MinimalSearchResults]:
     search_results: list[model.MinimalSearchResults] = []
 
@@ -31,7 +43,7 @@ def create_all_search_results(
         )
         score_chunks.sort(key=lambda pair: pair[0], reverse=True)
         top_chunks: list[model.MinimalSource] = [
-            chunk for _, chunk in score_chunks[:5]
+            chunk for _, chunk in score_chunks[:nb_sources]
         ]
 
         search_results.append(
@@ -63,68 +75,47 @@ def find_token_frequencie_in_file(
 
 
 if __name__ == "__main__":
-    question_file: Path = Path("questions.json")
-    all_questions: list[model.UnansweredQuestion] = pars.define_questions(
-        question_file
-    )
-
-    json_path: Path = Path("chunks.json")
-    json_path.unlink(True)
-    json_path = Path("chunks.json")
-
-    rag.hello_print("bonjour j existe!")
-    py_files: list[Path] = []
-    md_files: list[Path] = []
-
-    py_files, md_files = idx.find_files("data")
-
-    idx.create_json_file(
-        idx.chunk_py(py_files), idx.chunk_md(md_files), json_path
-    )
-
-    with open("chunks.json", "r") as f:
-        valid.check_size(f.read(), 2000)
-
-    sources: list[model.MinimalSource]
-
-    with open("chunks.json", "r") as f:
-        sources = idx.create_sources(f.read())
-
-    idx.chunk_tokenization(sources)
-    doc_freq = find_token_frequencie_in_file(sources)
-
-    average_chunk_token_lenght: float = sum(
-        [source.token_len for source in sources]
-    ) / len(sources)
-
-    # question_tokens: list[str] = idx.chunk_question(all_questions[0].question)
+    fire.Fire(RagCli)
+    # k: int = 5
+    # question_file: Path = Path("questions.json")
+    # all_questions: list[model.UnansweredQuestion] = pars.define_questions(
+    #     question_file
+    # )
     #
-    # score_chunks: list[tuple[float, model.MinimalSource]] = (
-    #     bm25.apply_bm25_on_all_sources(
-    #         sources,
-    #         doc_freq,
-    #         question_tokens,
-    #         len(sources),
-    #         average_chunk_token_lenght,
+    # json_path: Path = Path("chunks.json")
+    # json_path.unlink(True)
+    # json_path = Path("chunks.json")
+    #
+    # py_files: list[Path] = []
+    # md_files: list[Path] = []
+    #
+    # py_files, md_files = idx.find_files("data")
+    #
+    # idx.create_json_file(
+    #     idx.chunk_py(py_files), idx.chunk_md(md_files), json_path
+    # )
+    #
+    # with open("chunks.json", "r") as f:
+    #     valid.check_size(f.read(), 2000)
+    #
+    # sources: list[model.MinimalSource]
+    #
+    # with open("chunks.json", "r") as f:
+    #     sources = idx.create_sources(f.read())
+    #
+    # idx.chunk_tokenization(sources)
+    # doc_freq = find_token_frequencie_in_file(sources)
+    #
+    # average_chunk_token_lenght: float = sum(
+    #     [source.token_len for source in sources]
+    # ) / len(sources)
+    #
+    # search_results: list[model.MinimalSearchResults] = (
+    #     create_all_search_results(
+    #         all_questions, sources, doc_freq, average_chunk_token_lenght, k
     #     )
     # )
     #
-    # score_chunks.sort(key=lambda pair: pair[0], reverse=True)
-    # top_chunks: list[model.MinimalSource] = [
-    #     chunk for _, chunk in score_chunks[:5]
-    # ]
-    #
-    # result: model.MinimalSearchResults = model.MinimalSearchResults(
-    #     question_id=all_questions[0].question_id,
-    #     question=all_questions[0].question,
-    #     retrieved_sources=top_chunks,
+    # student_results: model.StudentSearchResults = (
+    #     create_Student_search_results(search_results, k)
     # )
-
-    search_results: list[model.MinimalSearchResults] = (
-        create_all_search_results(
-            all_questions, sources, doc_freq, average_chunk_token_lenght
-        )
-    )
-
-    print(search_results[0].question)
-    print(search_results[0].retrieved_sources[0].file_path)

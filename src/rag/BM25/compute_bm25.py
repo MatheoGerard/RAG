@@ -1,7 +1,5 @@
 import math
 
-from tqdm import tqdm
-
 from rag.models import MinimalSource
 
 
@@ -63,9 +61,7 @@ def apply_bm25_on_all_sources(
 ) -> list[tuple[float, MinimalSource]]:
     scored_chunks: list[tuple[float, MinimalSource]] = []
 
-    iterator = tqdm(sources, desc="Apply BM25 on all sources chunk...")
-
-    for chunk in iterator:
+    for chunk in sources:
         score: float = compute_bm25_score(
             chunk, doc_freq, question_token, nb_docs, average_len_docs
         )

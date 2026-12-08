@@ -1,10 +1,19 @@
-# from typing import TYPE_CHECKING
+# from rag.models import (
+#     MinimalSearchResults,
+#     MinimalSource,
+#     StudentSearchResults,
+#     UnansweredQuestion,
+# )
 #
-# import rag.BM25 as bm25
-# import rag.indexing as idx
 #
-# if TYPE_CHECKING:
-#     from .models import MinimalSearchResults, MinimalSource, UnansweredQuestion
+# def create_Student_search_results(
+#     search_result: list[MinimalSearchResults], nb_sources: int
+# ) -> StudentSearchResults:
+#     import rag.models as model
+#
+#     return model.StudentSearchResults(
+#         search_results=search_result, k=nb_sources
+#     )
 #
 #
 # def create_all_search_results(
@@ -12,7 +21,13 @@
 #     sources: list[MinimalSource],
 #     doc_freq: dict[str, int],
 #     average_chunk_token_lenght: float,
+#     nb_sources: int,
 # ) -> list[MinimalSearchResults]:
+#     import rag.BM25 as bm25
+#     import rag.indexing as idx
+#
+#     # import rag.models as model
+#
 #     search_results: list[MinimalSearchResults] = []
 #
 #     for question in all_qestions:
@@ -29,7 +44,7 @@
 #         )
 #         score_chunks.sort(key=lambda pair: pair[0], reverse=True)
 #         top_chunks: list[MinimalSource] = [
-#             chunk for _, chunk in score_chunks[:5]
+#             chunk for _, chunk in score_chunks[:nb_sources]
 #         ]
 #
 #         search_results.append(
