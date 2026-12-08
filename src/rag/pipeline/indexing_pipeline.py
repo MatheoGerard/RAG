@@ -18,3 +18,5 @@ def indexing_pipeline(max_chunk_size: int) -> None:
         idx.chunk_md(md_files, max_chunk_size),
         json_path,
     )
+
+    # NOTE: faut ajouter la tokenization des chunk ici pas simple...
