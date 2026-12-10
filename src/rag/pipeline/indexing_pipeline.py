@@ -20,3 +20,7 @@ def indexing_pipeline(max_chunk_size: int) -> None:
     )
 
     # NOTE: faut ajouter la tokenization des chunk ici pas simple...
+
+
+def search_pipeline(query: str, k: int) -> None:
+    pass
