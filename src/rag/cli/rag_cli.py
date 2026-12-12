@@ -6,4 +6,4 @@ class RagCli:
         pipe.indexing_pipeline(max_chunk_size)
 
     def search(self, query: str, k: int = 5) -> None:
-        print(f"question: {query}, k: {k}")
+        pipe.search_pipeline(query, k)
