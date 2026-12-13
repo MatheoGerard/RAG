@@ -7,3 +7,6 @@ class RagCli:
 
     def search(self, query: str, k: int = 5) -> None:
         pipe.search_pipeline(query, k)
+
+    def answer(self, query: str, k: int = 5) -> None:
+        pipe.answer_pipeline(query, k)

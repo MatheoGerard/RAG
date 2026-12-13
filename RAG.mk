@@ -1,6 +1,13 @@
+SGOINFRE_DIR ?= /sgoinfre/students/$(USER)
+RAG_WORK_DIR ?= $(SGOINFRE_DIR)/rag_cache
+
+export UV_CACHE_DIR ?= $(RAG_WORK_DIR)/uv-cache
+export UV_PROJECT_ENVIRONMENT ?= $(RAG_WORK_DIR)/.venv
+export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
+
 CHUNK_SIZE ?= 2000
 K ?= 5
-QUERY ?= "What is the size of belgium?"
+QUERY ?= What is the size of belgium?
 
 install:
 	uv sync
@@ -9,7 +16,10 @@ index:
 	uv run python -m src index $(CHUNK_SIZE)
 
 search:
-	uv run python -m src search $(QUERY) -k $(K)
+	uv run python -m src search "$(QUERY)" -k $(K)
+
+answer:
+	uv run python -m src answer "$(QUERY)" -k $(K)
 
 run:
 	@clear

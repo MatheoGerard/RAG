@@ -1,8 +1,8 @@
-import pprint
-
 import rag.BM25 as bm25
+import rag.answer_generation as gen
 import rag.indexing as idx
 import rag.models as model
+import rag.output_transformer as transfo
 
 
 def find_token_frequencie_in_file(
@@ -67,7 +67,7 @@ def create_Student_search_results(
     )
 
 
-def search_pipeline(query: str, k: int) -> None:
+def search_pipeline(query: str, k: int) -> model.StudentSearchResults | None:
     sources: list[model.MinimalSource] = []
 
     try:
@@ -94,9 +94,16 @@ def search_pipeline(query: str, k: int) -> None:
             create_Student_search_results(search_results, k)
         )
 
-        for chunk in student_results.search_results:
-            for source in chunk.retrieved_sources:
-                print(source.text)
+        transfo.search_results_to_json(student_results)
+
+        return student_results
 
     except FileNotFoundError as e:
         print(e)
+        return None
+
+
+def answer_pipeline(query: str, k: int) -> None:
+    results: model.StudentSearchResults | None = search_pipeline(query, k)
+    if results:
+        gen.generate_answer(query, results)
