@@ -68,7 +68,9 @@ def create_Student_search_results(
     )
 
 
-def search_pipeline(query: str, k: int) -> model.StudentSearchResults | None:
+def search_pipeline(
+    query: list[str], k: int
+) -> model.StudentSearchResults | None:
     sources: list[model.MinimalSource] = []
 
     try:
@@ -83,11 +85,17 @@ def search_pipeline(query: str, k: int) -> model.StudentSearchResults | None:
         ) / len(sources)
 
         all_questions: list[model.UnansweredQuestion] = []
-        all_questions.append(model.UnansweredQuestion(question=query))
+
+        for q in query:
+            all_questions.append(model.UnansweredQuestion(question=q))
 
         search_results: list[model.MinimalSearchResults] = (
             create_all_search_results(
-                all_questions, sources, doc_freq, average_chunk_token_lenght, k
+                all_questions,
+                sources,
+                doc_freq,
+                average_chunk_token_lenght,
+                k,
             )
         )
 
@@ -104,19 +112,25 @@ def search_pipeline(query: str, k: int) -> model.StudentSearchResults | None:
         return None
 
 
-def answer_pipeline(query: str, k: int) -> None:
+def answer_pipeline(query: list[str], k: int) -> None:
     results: model.StudentSearchResults | None = search_pipeline(query, k)
+    answer_list: list[MinimalAnswer] = []
+
     if results:
-        answer: str = gen.generate_answer(query, results)
-        answer_list: list[MinimalAnswer] = []
-        answer_list.append(
-            model.MinimalAnswer(
-                question_id=results.search_results[0].question_id,
-                question=results.search_results[0].question,
-                retrieved_sources=results.search_results[0].retrieved_sources,
-                answer=answer,
+
+        for q in query:
+            answer: str = gen.generate_answer(q, results)
+            answer_list.append(
+                model.MinimalAnswer(
+                    question_id=results.search_results[0].question_id,
+                    question=results.search_results[0].question,
+                    retrieved_sources=results.search_results[
+                        0
+                    ].retrieved_sources,
+                    answer=answer,
+                )
             )
-        )
+
         results_answer: model.StudentSearchResultsAndAnswer = (
             model.StudentSearchResultsAndAnswer(
                 search_results=answer_list, k=k
