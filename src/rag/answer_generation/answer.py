@@ -4,12 +4,13 @@ import rag.models as model
 
 def find_end_tokens(ia: Small_LLM_Model) -> list[int]:
     ends: list[int] = ia.encode("<|im_end|>")[0].tolist()
+    print(ends)
     return ends
 
 
 def generate_answer(
     query: str, search_result: model.StudentSearchResults
-) -> None:
+) -> str:
     ia: Small_LLM_Model = Small_LLM_Model()
     ends_tokens: list[int] = find_end_tokens(ia)
 
@@ -23,9 +24,6 @@ def generate_answer(
 
     prompt: str = (
         "<|im_start|>system\n"
-        "You are a precise assistant. Answer the user's question using ONLY the provided context. "
-        "Be concise and factual. If the answer is not in the context, reply: "
-        '"I cannot answer this based on the provided sources."\n'
         "<|im_end|>\n"
         "<|im_start|>user\n"
         f"Context:\n{sources}\n\n"
@@ -49,4 +47,4 @@ def generate_answer(
         input_ids.append(new_token)
         answer.append(new_token)
 
-    print(ia.decode(answer))
+    return ia.decode(answer)

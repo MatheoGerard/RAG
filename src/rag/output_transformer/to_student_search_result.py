@@ -1,10 +1,11 @@
-# import json
 from pathlib import Path
 
 import rag.models as model
 
 
-def search_results_to_json(results: model.StudentSearchResults) -> None:
+def search_results_to_json(
+    results: model.StudentSearchResults | model.StudentSearchResultsAndAnswer,
+) -> None:
     output_json: Path = Path("output_json.json")
 
     with open(output_json, "w") as file:

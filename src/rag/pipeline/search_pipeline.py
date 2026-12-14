@@ -2,6 +2,7 @@ import rag.BM25 as bm25
 import rag.answer_generation as gen
 import rag.indexing as idx
 import rag.models as model
+from rag.models.models import MinimalAnswer
 import rag.output_transformer as transfo
 
 
@@ -106,4 +107,19 @@ def search_pipeline(query: str, k: int) -> model.StudentSearchResults | None:
 def answer_pipeline(query: str, k: int) -> None:
     results: model.StudentSearchResults | None = search_pipeline(query, k)
     if results:
-        gen.generate_answer(query, results)
+        answer: str = gen.generate_answer(query, results)
+        answer_list: list[MinimalAnswer] = []
+        answer_list.append(
+            model.MinimalAnswer(
+                question_id=results.search_results[0].question_id,
+                question=results.search_results[0].question,
+                retrieved_sources=results.search_results[0].retrieved_sources,
+                answer=answer,
+            )
+        )
+        results_answer: model.StudentSearchResultsAndAnswer = (
+            model.StudentSearchResultsAndAnswer(
+                search_results=answer_list, k=k
+            )
+        )
+        transfo.search_results_to_json(results_answer)
