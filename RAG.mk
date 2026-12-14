@@ -8,6 +8,8 @@ export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
 CHUNK_SIZE ?= 2000
 K ?= 5
 QUERY ?= What is the size of belgium?
+SEARCH_PATH ?= questions.json
+SAVE_SEARCH_PATH ?= output_json.json
 
 install:
 	uv sync
@@ -17,6 +19,9 @@ index:
 
 search:
 	uv run python -m src search "$(QUERY)" -k $(K)
+
+search_dataset:
+	uv run python -m src search_dataset -dataset_path "$(SEARCH_PATH)" -k $(K) -save_directory "$(SAVE_SEARCH_PATH)"
 
 answer:
 	uv run python -m src answer "$(QUERY)" -k $(K)
