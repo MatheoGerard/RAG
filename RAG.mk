@@ -1,15 +1,16 @@
-SGOINFRE_DIR ?= /sgoinfre/students/$(USER)
-RAG_WORK_DIR ?= $(SGOINFRE_DIR)/rag_cache
-
-export UV_CACHE_DIR ?= $(RAG_WORK_DIR)/uv-cache
-export UV_PROJECT_ENVIRONMENT ?= $(RAG_WORK_DIR)/.venv
-export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
+# SGOINFRE_DIR ?= /sgoinfre/students/$(USER)
+# RAG_WORK_DIR ?= $(SGOINFRE_DIR)/rag_cache
+#
+# export UV_CACHE_DIR ?= $(RAG_WORK_DIR)/uv-cache
+# export UV_PROJECT_ENVIRONMENT ?= $(RAG_WORK_DIR)/.venv
+# export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
 
 CHUNK_SIZE ?= 2000
 K ?= 5
 QUERY ?= What is the size of belgium?
 SEARCH_PATH ?= questions.json
 SAVE_SEARCH_PATH ?= output_json.json
+SAVE_ANSWER_PATH ?= answer_json.json
 
 install:
 	uv sync
@@ -25,6 +26,9 @@ search_dataset:
 
 answer:
 	uv run python -m src answer "$(QUERY)" -k $(K)
+
+answer_dataset:
+	uv run python -m src answer_dataset –student_search_results_path "$(SAVE_SEARCH_PATH)" –save_directory "$(SAVE_ANSWER_PATH)"
 
 run:
 	@clear

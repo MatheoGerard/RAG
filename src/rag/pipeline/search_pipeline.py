@@ -1,3 +1,5 @@
+import json
+
 import rag.BM25 as bm25
 import rag.answer_generation as gen
 import rag.indexing as idx
@@ -63,13 +65,11 @@ def create_all_search_results(
 def create_Student_search_results(
     search_result: list[model.MinimalSearchResults], nb_sources: int
 ) -> model.StudentSearchResults:
-    return model.StudentSearchResults(
-        search_results=search_result, k=nb_sources
-    )
+    return model.StudentSearchResults(search_results=search_result, k=nb_sources)
 
 
 def search_pipeline(
-    query: list[str], k: int
+    query: list[str], k: int, is_save: bool = False
 ) -> model.StudentSearchResults | None:
     sources: list[model.MinimalSource] = []
 
@@ -89,21 +89,40 @@ def search_pipeline(
         for q in query:
             all_questions.append(model.UnansweredQuestion(question=q))
 
-        search_results: list[model.MinimalSearchResults] = (
-            create_all_search_results(
-                all_questions,
-                sources,
-                doc_freq,
-                average_chunk_token_lenght,
-                k,
+        search_results: list[model.MinimalSearchResults] = create_all_search_results(
+            all_questions,
+            sources,
+            doc_freq,
+            average_chunk_token_lenght,
+            k,
+        )
+
+        student_results: model.StudentSearchResults = create_Student_search_results(
+            search_results, k
+        )
+
+        if is_save:
+            transfo.search_results_to_json(student_results)
+        else:
+            print(
+                student_results.model_dump_json(
+                    indent=4,
+                    exclude={
+                        "search_results": {
+                            "__all__": {
+                                "retrieved_sources": {
+                                    "__all__": {
+                                        "name",
+                                        "part",
+                                        "token_freq",
+                                        "token_len",
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )
             )
-        )
-
-        student_results: model.StudentSearchResults = (
-            create_Student_search_results(search_results, k)
-        )
-
-        transfo.search_results_to_json(student_results)
 
         return student_results
 
@@ -117,23 +136,45 @@ def answer_pipeline(query: list[str], k: int) -> None:
     answer_list: list[MinimalAnswer] = []
 
     if results:
-
-        for q in query:
-            answer: str = gen.generate_answer(q, results)
-            answer_list.append(
-                model.MinimalAnswer(
-                    question_id=results.search_results[0].question_id,
-                    question=results.search_results[0].question,
-                    retrieved_sources=results.search_results[
-                        0
-                    ].retrieved_sources,
-                    answer=answer,
-                )
-            )
-
-        results_answer: model.StudentSearchResultsAndAnswer = (
-            model.StudentSearchResultsAndAnswer(
-                search_results=answer_list, k=k
+        answer: str = gen.generate_answer(query[0], results)
+        answer_list.append(
+            model.MinimalAnswer(
+                question_id=results.search_results[0].question_id,
+                question=results.search_results[0].question,
+                retrieved_sources=results.search_results[0].retrieved_sources,
+                answer=answer,
             )
         )
-        transfo.search_results_to_json(results_answer)
+
+        results_answer: model.StudentSearchResultsAndAnswer = (
+            model.StudentSearchResultsAndAnswer(search_results=answer_list, k=k)
+        )
+        print(
+            results_answer.model_dump_json(
+                indent=4,
+                exclude={
+                    "search_results": {
+                        "__all__": {
+                            "retrieved_sources": {
+                                "__all__": {
+                                    "name",
+                                    "part",
+                                    "token_freq",
+                                    "token_len",
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+        )
+        # transfo.search_results_to_json(results_answer)
+        #
+
+
+def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
+    search_results: dict
+
+    with open(student_search_results_path, "r") as file:
+        search_results = json.load(file)
+        print(search_results)

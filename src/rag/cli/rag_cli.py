@@ -14,18 +14,13 @@ class RagCli:
     def answer(self, query: str, k: int = 5) -> None:
         pipe.answer_pipeline([query], k)
 
-    def search_dataset(
-        self, dataset_path: str, k: int, save_directory: str
-    ) -> None:
+    def search_dataset(self, dataset_path: str, k: int, save_directory: str) -> None:
         questions: list[model.UnansweredQuestion] = parsing.define_questions(
             Path(dataset_path)
         )
-        pipe.search_pipeline([q.question for q in questions], k)
+        pipe.search_pipeline([q.question for q in questions], k, True)
 
     def answer_dataset(
         self, student_search_results_path: str, save_directory: str
     ) -> None:
-        questions: list[model.UnansweredQuestion] = parsing.define_questions(
-            Path(student_search_results_path)
-        )
-        pipe.answer_pipeline([q.question for q in questions], 5)
+        pipe.data_answer_pipeline(student_search_results_path, save_directory)
