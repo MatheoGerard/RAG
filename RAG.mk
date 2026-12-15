@@ -28,7 +28,7 @@ answer:
 	uv run python -m src answer "$(QUERY)" -k $(K)
 
 answer_dataset:
-	uv run python -m src answer_dataset –student_search_results_path "$(SAVE_SEARCH_PATH)" –save_directory "$(SAVE_ANSWER_PATH)"
+	uv run python -m src answer_dataset -student_search_results_path "$(SAVE_SEARCH_PATH)" -save_directory "$(SAVE_ANSWER_PATH)"
 
 run:
 	@clear
