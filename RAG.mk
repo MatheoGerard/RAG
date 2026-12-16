@@ -9,8 +9,9 @@ CHUNK_SIZE ?= 2000
 K ?= 5
 QUERY ?= What is the size of belgium?
 SEARCH_PATH ?= questions.json
-SAVE_SEARCH_PATH ?= output_json.json
-SAVE_ANSWER_PATH ?= answer_json.json
+SAVE_SEARCH_PATH ?= data/output/search_results/output_json.json
+SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/output_json.json
+
 
 install:
 	uv sync

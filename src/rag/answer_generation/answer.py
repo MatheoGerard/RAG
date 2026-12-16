@@ -4,12 +4,13 @@ import rag.models as model
 
 def find_end_tokens(ia: Small_LLM_Model) -> list[int]:
     ends: list[int] = ia.encode("<|im_end|>")[0].tolist()
-    print(ends)
     return ends
 
 
 def generate_answer(
-    query: str, search_result: model.StudentSearchResults
+    query: str,
+    search_result: model.StudentSearchResults | None,
+    sources_found: str | None,
 ) -> str:
     ia: Small_LLM_Model = Small_LLM_Model()
     ends_tokens: list[int] = find_end_tokens(ia)
@@ -18,9 +19,13 @@ def generate_answer(
     answer: list[int] = []
     max_token: int = 100
 
-    for results in search_result.search_results:
-        for source in results.retrieved_sources:
-            sources += source.text
+    if search_result:
+        for results in search_result.search_results:
+            for source in results.retrieved_sources:
+                sources += source.text
+
+    if sources_found:
+        sources = sources_found
 
     prompt: str = (
         "<|im_start|>system\n"
@@ -41,8 +46,6 @@ def generate_answer(
 
         if new_token in ends_tokens:
             break
-
-        print(new_token)
 
         input_ids.append(new_token)
         answer.append(new_token)

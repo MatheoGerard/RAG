@@ -102,27 +102,29 @@ def search_pipeline(
         )
 
         if is_save:
-            transfo.search_results_to_json(student_results)
-        else:
-            print(
-                student_results.model_dump_json(
-                    indent=4,
-                    exclude={
-                        "search_results": {
-                            "__all__": {
-                                "retrieved_sources": {
-                                    "__all__": {
-                                        "name",
-                                        "part",
-                                        "token_freq",
-                                        "token_len",
-                                    }
-                                }
-                            }
-                        }
-                    },
-                )
+            transfo.search_results_to_json(
+                student_results, "data/output/search_results/output_json.json"
             )
+        # else:
+        #     print(
+        #         student_results.model_dump_json(
+        #             indent=4,
+        #             exclude={
+        #                 "search_results": {
+        #                     "__all__": {
+        #                         "retrieved_sources": {
+        #                             "__all__": {
+        #                                 "name",
+        #                                 "part",
+        #                                 "token_freq",
+        #                                 "token_len",
+        #                             }
+        #                         }
+        #                     }
+        #                 }
+        #             },
+        #         )
+        #     )
 
         return student_results
 
@@ -136,7 +138,7 @@ def answer_pipeline(query: list[str], k: int) -> None:
     answer_list: list[MinimalAnswer] = []
 
     if results:
-        answer: str = gen.generate_answer(query[0], results)
+        answer: str = gen.generate_answer(query[0], results, None)
         answer_list.append(
             model.MinimalAnswer(
                 question_id=results.search_results[0].question_id,
@@ -168,13 +170,37 @@ def answer_pipeline(query: list[str], k: int) -> None:
                 },
             )
         )
-        # transfo.search_results_to_json(results_answer)
-        #
 
 
 def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
     search_results: dict
+    answer_list: list[MinimalAnswer] = []
 
     with open(student_search_results_path, "r") as file:
         search_results = json.load(file)
-        print(search_results)
+
+    for result in search_results["search_results"]:
+        sources: str = ""
+
+        for source in result["retrieved_sources"]:
+            sources += source["text"]
+
+        answer: str = gen.generate_answer(result["question"], None, sources)
+        answer_list.append(
+            model.MinimalAnswer(
+                question_id=result["question_id"],
+                question=result["question"],
+                retrieved_sources=result["retrieved_sources"],
+                answer=answer,
+            )
+        )
+
+    results_answer: model.StudentSearchResultsAndAnswer = (
+        model.StudentSearchResultsAndAnswer(
+            search_results=answer_list, k=search_results["k"]
+        )
+    )
+
+    transfo.search_results_to_json(
+        results_answer, "data/output/search_results_and_answer/output_json.json"
+    )

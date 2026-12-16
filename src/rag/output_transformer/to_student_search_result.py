@@ -5,8 +5,9 @@ import rag.models as model
 
 def search_results_to_json(
     results: model.StudentSearchResults | model.StudentSearchResultsAndAnswer,
+    save_path: str,
 ) -> None:
-    output_json: Path = Path("output_json.json")
+    output_json: Path = Path(save_path)
 
     with open(output_json, "w") as file:
         file.write(

@@ -18,6 +18,7 @@ class RagCli:
         questions: list[model.UnansweredQuestion] = parsing.define_questions(
             Path(dataset_path)
         )
+        # NOTE: add save file path
         pipe.search_pipeline([q.question for q in questions], k, True)
 
     def answer_dataset(

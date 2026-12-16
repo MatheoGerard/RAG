@@ -6,8 +6,8 @@ from pydantic import BaseModel, Field
 
 class MinimalSource(BaseModel):
     file_path: str
-    name: str
-    part: int
+    name: str = ""
+    part: int = 0
     first_character_index: int
     last_character_index: int
     text: str
