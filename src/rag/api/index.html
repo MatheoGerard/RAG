@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>RAG Studio</title>
+		<link rel="stylesheet" href="/static/style.css" />
+	</head>
+
+	<body>
+		<main class="page">
+			<header class="header">
+				<div class="eyebrow">
+					<span class="dot" aria-hidden="true"></span>
+					<span>Local Knowledge Assistant</span>
+				</div>
+				<h1>Ask your documents, effortlessly.</h1>
+				<p id="first_line">Hey! How can I help you today?</p>
+			</header>
+
+			<!-- Zone où ton JS injecte la réponse -->
+			<section class="card-wrapper">
+				<div id="answer_zone" aria-live="polite"></div>
+			</section>
+
+			<form id="prompt" class="composer" onsubmit="return false;">
+				<label for="query" class="sr-only">Ask me anything...</label>
+				<div class="composer-box">
+					<input
+						type="text"
+						id="query"
+						name="question"
+						placeholder="Ask me anything about your files..."
+						autocomplete="off"
+					/>
+					<button type="button" id="send" aria-label="Send question">
+						<span>Ask</span>
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path d="M5 12h14" />
+							<path d="m12 5 7 7-7 7" />
+						</svg>
+					</button>
+				</div>
+				<p class="footnote">Press the button to query your local RAG pipeline.</p>
+			</form>
+		</main>
+
+		<script src="/static/sending.js"></script>
+	</body>
+</html>

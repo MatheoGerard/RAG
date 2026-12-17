@@ -1,10 +1,6 @@
-from llm_sdk import Small_LLM_Model
+import torch
 import rag.models as model
-
-
-def find_end_tokens(ia: Small_LLM_Model) -> list[int]:
-    ends: list[int] = ia.encode("<|im_end|>")[0].tolist()
-    return ends
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
 def generate_answer(
@@ -12,12 +8,16 @@ def generate_answer(
     search_result: model.StudentSearchResults | None,
     sources_found: str | None,
 ) -> str:
-    ia: Small_LLM_Model = Small_LLM_Model()
-    ends_tokens: list[int] = find_end_tokens(ia)
+
+    model_name = "Qwen/Qwen3-0.6B"
+    d_type = torch.float32
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModelForCausalLM.from_pretrained(
+        model_name, torch_dtype=d_type, device_map="auto"
+    )
 
     sources: str = ""
-    answer: list[int] = []
-    max_token: int = 100
 
     if search_result:
         for results in search_result.search_results:
@@ -35,19 +35,32 @@ def generate_answer(
         f"Question: {query}\n"
         "<|im_end|>\n"
         "<|im_start|>assistant\n"
-        "<think>/n/n</think>/n"
+        "<think>\n\n</think>\n"
     )
 
-    input_ids = ia.encode(prompt)[0].tolist()
+    messages = [{"role": "user", "content": prompt}]
+    text = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        enable_thinking=False,
+    )
+    model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
 
-    for _ in range(max_token):
-        logits = ia.get_logits_from_input_ids(input_ids)
-        new_token: int = logits.index(max(logits))
+    generated_ids = model.generate(**model_inputs, max_new_tokens=100)
+    output_ids = generated_ids[0][len(model_inputs.input_ids[0]) :].tolist()
 
-        if new_token in ends_tokens:
-            break
+    # parsing thinking content
+    try:
+        index = len(output_ids) - output_ids[::-1].index(151668)
+    except ValueError:
+        index = 0
 
-        input_ids.append(new_token)
-        answer.append(new_token)
+    # thinking_content = tokenizer.decode(
+    #     output_ids[:index], skip_special_tokens=True
+    # ).strip("\n")
+    content = tokenizer.decode(output_ids[index:], skip_special_tokens=True).strip("\n")
 
-    return ia.decode(answer)
+    # print("thinking content:", thinking_content)
+    print("content:", content)
+    return content

@@ -1,0 +1,248 @@
+:root {
+	--bg-paper: #f7f4ee;
+	--surface: #ffffff;
+	--ink: #1f1d1a;
+	--ink-soft: #6b655c;
+	--border: #e5dfd3;
+	--border-focus: #2f5d50;
+	--accent: #2f5d50;
+	/* Vert sauge profond */
+	--accent-hover: #24483e;
+	--accent-soft: #e6efe9;
+	--warm-glow: #efe5d5;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	min-height: 100vh;
+	background-color: var(--bg-paper);
+	/* Texture de fond très douce façon papier texturé + léger halo chaud */
+	background-image:
+		radial-gradient(circle at 20% 15%, var(--warm-glow) 0%, transparent 45%),
+		radial-gradient(circle at 80% 85%, #e8efe9 0%, transparent 45%);
+	color: var(--ink);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 2.5rem 1.25rem;
+}
+
+.page {
+	width: 100%;
+	max-width: 720px;
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+}
+
+/* En-tête éditorial */
+.header {
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.9rem;
+}
+
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.35rem 0.9rem;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	border: 1px solid rgba(47, 93, 80, 0.14);
+}
+
+.dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background-color: var(--accent);
+}
+
+h1 {
+	/* Typographie serif élégante (fallback système sans chargement externe) */
+	font-family: Georgia, "Times New Roman", Cambria, serif;
+	font-size: clamp(2.1rem, 5vw, 3.1rem);
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+	color: var(--ink);
+}
+
+#first_line {
+	font-size: 1.05rem;
+	color: var(--ink-soft);
+	max-width: 480px;
+	line-height: 1.5;
+}
+
+/* Carte de réponse */
+.card-wrapper {
+	display: flex;
+	flex-direction: column;
+}
+
+#answer_zone {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-left: 4px solid var(--accent);
+	border-radius: 14px;
+	padding: 1.6rem 1.85rem;
+	max-height: 52vh;
+	overflow-y: auto;
+	font-size: 1rem;
+	line-height: 1.75;
+	color: var(--ink);
+	white-space: pre-wrap;
+	word-wrap: break-word;
+	box-shadow:
+		0 10px 30px rgba(31, 29, 26, 0.05),
+		0 2px 6px rgba(31, 29, 26, 0.03);
+	animation: riseIn 0.35s ease-out;
+}
+
+#answer_zone:empty {
+	display: none;
+}
+
+#answer_zone::-webkit-scrollbar {
+	width: 6px;
+}
+
+#answer_zone::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+#answer_zone::-webkit-scrollbar-thumb {
+	background: #d5cfc3;
+	border-radius: 999px;
+}
+
+@keyframes riseIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Zone de saisie */
+.composer {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.composer-box {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	background: var(--surface);
+	border: 1.5px solid var(--border);
+	border-radius: 16px;
+	padding: 0.5rem 0.5rem 0.5rem 1.15rem;
+	box-shadow:
+		0 12px 32px rgba(31, 29, 26, 0.06),
+		0 2px 6px rgba(31, 29, 26, 0.03);
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.composer-box:focus-within {
+	border-color: var(--border-focus);
+	box-shadow:
+		0 0 0 4px rgba(47, 93, 80, 0.1),
+		0 16px 36px rgba(31, 29, 26, 0.08);
+	transform: translateY(-1px);
+}
+
+#query {
+	flex: 1;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: var(--ink);
+	font-size: 1rem;
+	padding: 0.7rem 0.25rem;
+	min-width: 0;
+}
+
+#query::placeholder {
+	color: #a39c91;
+}
+
+#send {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	background: var(--accent);
+	color: #ffffff;
+	border: none;
+	border-radius: 12px;
+	padding: 0.75rem 1.35rem;
+	font-size: 0.95rem;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background-color 0.2s ease, transform 0.15s ease;
+	flex-shrink: 0;
+}
+
+#send svg {
+	width: 16px;
+	height: 16px;
+	transition: transform 0.2s ease;
+}
+
+#send:hover {
+	background: var(--accent-hover);
+}
+
+#send:hover svg {
+	transform: translateX(3px);
+}
+
+#send:active {
+	transform: scale(0.97);
+}
+
+.footnote {
+	text-align: center;
+	font-size: 0.8rem;
+	color: #968e82;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+	#send span {
+		display: none;
+	}
+
+	#send {
+		padding: 0.75rem;
+	}
+}

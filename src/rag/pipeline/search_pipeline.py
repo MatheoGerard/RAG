@@ -1,4 +1,5 @@
 import json
+from tqdm import tqdm
 
 import rag.BM25 as bm25
 import rag.answer_generation as gen
@@ -133,7 +134,7 @@ def search_pipeline(
         return None
 
 
-def answer_pipeline(query: list[str], k: int) -> None:
+def answer_pipeline(query: list[str], k: int, is_api: bool = False) -> None | str:
     results: model.StudentSearchResults | None = search_pipeline(query, k)
     answer_list: list[MinimalAnswer] = []
 
@@ -171,6 +172,10 @@ def answer_pipeline(query: list[str], k: int) -> None:
             )
         )
 
+        if is_api:
+            return answer
+    return None
+
 
 def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
     search_results: dict
@@ -179,7 +184,9 @@ def data_answer_pipeline(student_search_results_path: str, save_directory: str) 
     with open(student_search_results_path, "r") as file:
         search_results = json.load(file)
 
-    for result in search_results["search_results"]:
+    iterator = tqdm(search_results["search_results"], desc="Answering question...")
+
+    for result in iterator:
         sources: str = ""
 
         for source in result["retrieved_sources"]:
@@ -202,5 +209,6 @@ def data_answer_pipeline(student_search_results_path: str, save_directory: str) 
     )
 
     transfo.search_results_to_json(
-        results_answer, "data/output/search_results_and_answer/output_json.json"
+        results_answer,
+        "data/output/search_results_and_answer/output_json.json",
     )
