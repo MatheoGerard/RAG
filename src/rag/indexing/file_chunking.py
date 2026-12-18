@@ -1,8 +1,9 @@
-from rag.models import MinimalSource
 import json
 from pathlib import Path
 
 from tqdm import tqdm
+
+from rag.models import MinimalSource
 
 from .chunking_helpers import (
     _is_markdown_heading,
@@ -49,9 +50,7 @@ def chunk_py(
                 overlap=overlap,
             )
 
-            for part_idx, (sub_start, sub_end, sub_text) in enumerate(
-                sub_slices
-            ):
+            for part_idx, (sub_start, sub_end, sub_text) in enumerate(sub_slices):
                 chunks.append(
                     {
                         "file_path": str(file_path),
@@ -91,24 +90,18 @@ def chunk_md(
         for line in content.splitlines(keepends=True):
             line_len = len(line)
             if _is_markdown_heading(line) and has_content:
-                sections.append(
-                    (section_start, cursor, content[section_start:cursor])
-                )
+                sections.append((section_start, cursor, content[section_start:cursor]))
                 section_start = cursor
 
             cursor += line_len
             has_content = True
 
         if has_content and cursor > section_start:
-            sections.append(
-                (section_start, cursor, content[section_start:cursor])
-            )
+            sections.append((section_start, cursor, content[section_start:cursor]))
 
         for sec_start, sec_end, sec_text in sections:
             title = (
-                sec_text.splitlines()[0].strip()
-                if sec_text.strip()
-                else file_path.name
+                sec_text.splitlines()[0].strip() if sec_text.strip() else file_path.name
             )
             sub_slices = _split_markdown_span(
                 content,
@@ -117,9 +110,7 @@ def chunk_md(
                 max_chunk_size=max_chunk_size,
                 overlap=overlap,
             )
-            for part_idx, (sub_start, sub_end, sub_text) in enumerate(
-                sub_slices
-            ):
+            for part_idx, (sub_start, sub_end, sub_text) in enumerate(sub_slices):
                 chunks.append(
                     {
                         "file_path": str(file_path),

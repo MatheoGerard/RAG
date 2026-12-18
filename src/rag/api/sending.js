@@ -2,17 +2,33 @@ const inputEl = document.getElementById("query");
 const sendBtn = document.getElementById("send");
 const previewEl = document.getElementById("answer_zone");
 
-sendBtn.addEventListener("click", async () => {
+function createMessage(className, text) {
+	const msg = document.createElement("div");
+	msg.className = `msg ${className}`;
+	msg.textContent = text;
+	previewEl.appendChild(msg);
+	previewEl.scrollTop = previewEl.scrollHeight;
+	return msg;
+}
+
+async function sendQuestion() {
 	const text = inputEl.value.trim();
 
 	if (!text) {
-		previewEl.textContent = "Champ vide.";
 		return;
 	}
 
-	previewEl.textContent = text;
-
+	// Ajoute la question et la garde affichée
+	createMessage("msg-user", text);
 	inputEl.value = "";
+	sendBtn.disabled = true;
+
+	// Ajoute l'animation de chargement en attendant la réponse
+	const loadingEl = document.createElement("div");
+	loadingEl.className = "msg msg-bot msg-loading";
+	loadingEl.innerHTML = '<span></span><span></span><span></span>';
+	previewEl.appendChild(loadingEl);
+	previewEl.scrollTop = previewEl.scrollHeight;
 
 	try {
 		const response = await fetch("/ask", {
@@ -22,8 +38,29 @@ sendBtn.addEventListener("click", async () => {
 		});
 
 		const data = await response.json();
-		previewEl.textContent = JSON.stringify(data["answer"], null, 2);
+		const answer = typeof data.answer === "string"
+			? data.answer
+			: JSON.stringify(data.answer, null, 2);
+
+		// Remplace le loader par la vraie réponse
+		loadingEl.classList.remove("msg-loading");
+		loadingEl.textContent = answer;
 	} catch (err) {
-		previewEl.textContent = "Erreur réseau : " + err.message;
+		loadingEl.classList.remove("msg-loading");
+		loadingEl.classList.add("msg-error");
+		loadingEl.textContent = "Erreur réseau : " + err.message;
+	} finally {
+		sendBtn.disabled = false;
+		previewEl.scrollTop = previewEl.scrollHeight;
+		inputEl.focus();
+	}
+}
+
+sendBtn.addEventListener("click", sendQuestion);
+
+inputEl.addEventListener("keydown", (e) => {
+	if (e.key === "Enter") {
+		e.preventDefault();
+		sendQuestion();
 	}
 });
