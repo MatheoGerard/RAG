@@ -29,10 +29,18 @@ def generate_answer(
 
     prompt: str = (
         "<|im_start|>system\n"
+        "You only know what is written in the Context provided by the user. "
+        "Pretend you have no memory of the outside world.\n"
+        "Your task:\n"
+        "1. Find the part of the Context that directly answers the Question.\n"
+        "2. If found, write a clear and natural answer using ONLY those facts.\n"
+        "3. If not found, reply strictly: I don't have enough information in the provided sources to answer this question.\n"
         "<|im_end|>\n"
         "<|im_start|>user\n"
-        f"Context:\n{sources}\n\n"
-        f"Question: {query}\n"
+        f'Context:\n"""\n{sources}\n"""\n\n'
+        f"Question: {query}\n\n"
+        'Is the answer explicitly present in the Context between """? '
+        "If yes, answer clearly from it. If no, say you don't have enough information.\n"
         "<|im_end|>\n"
         "<|im_start|>assistant\n"
         "<think>\n\n</think>\n"
