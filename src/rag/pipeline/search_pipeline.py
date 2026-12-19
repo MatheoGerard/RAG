@@ -48,6 +48,7 @@ def create_all_search_results(
             )
         )
         score_chunks.sort(key=lambda pair: pair[0], reverse=True)
+        print(score_chunks[0][0])
         top_chunks: list[model.MinimalSource] = [
             chunk for _, chunk in score_chunks[:nb_sources]
         ]

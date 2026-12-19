@@ -29,6 +29,12 @@ def generate_answer(
 
     prompt: str = (
         "<|im_start|>system\n"
+        "You are a helpful assistant. Answer the user's question naturally and clearly, "
+        "based ONLY on the provided Context. You can rephrase and synthesize the information "
+        "in your own words, as long as every fact comes from the Context.\n"
+        "If the Context does not contain enough information to answer the question, "
+        "do not guess or use outside knowledge—simply reply: "
+        '"I don\'t have enough information in the provided sources to answer this question."\n'
         "<|im_end|>\n"
         "<|im_start|>user\n"
         f"Context:\n{sources}\n\n"
