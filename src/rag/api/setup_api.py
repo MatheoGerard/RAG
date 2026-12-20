@@ -1,10 +1,11 @@
-import rag.pipeline as pipe
+import rag.models as model
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+import rag.pipeline as pipe
 
 
 class AskRequest(BaseModel):
@@ -24,14 +25,22 @@ def load_home() -> FileResponse:
 
 
 @app.post("/ask")
-def ask_query(js_load: AskRequest) -> dict[str, str]:
-    query = js_load.question
-    answer: str | None = pipe.answer_pipeline([query], 5, True)
+def ask_query(js_load: model.UnansweredQuestion) -> dict[str, str]:
+    question_obj = model.UnansweredQuestion(question=js_load.question)
+    answer: str | None = pipe.answer_pipeline([question_obj], 5, True)
 
-    if answer is not None:
-        return {"question": query, "answer": answer}
+    if answer is None:
+        return {
+            "question_id": question_obj.question_id,
+            "question": question_obj.question,
+            "answer": "Not found",
+        }
 
-    return {"question": query, "answer": "Not found"}
+    return {
+        "question_id": question_obj.question_id,
+        "question": question_obj.question,
+        "answer": answer,
+    }
 
 
 @app.get("/ping")

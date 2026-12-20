@@ -18,12 +18,10 @@ async function sendQuestion() {
 		return;
 	}
 
-	// Ajoute la question et la garde affichée
 	createMessage("msg-user", text);
 	inputEl.value = "";
 	sendBtn.disabled = true;
 
-	// Ajoute l'animation de chargement en attendant la réponse
 	const loadingEl = document.createElement("div");
 	loadingEl.className = "msg msg-bot msg-loading";
 	loadingEl.innerHTML = '<span></span><span></span><span></span>';
@@ -42,7 +40,6 @@ async function sendQuestion() {
 			? data.answer
 			: JSON.stringify(data.answer, null, 2);
 
-		// Remplace le loader par la vraie réponse
 		loadingEl.classList.remove("msg-loading");
 		loadingEl.textContent = answer;
 	} catch (err) {

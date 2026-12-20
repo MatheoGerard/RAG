@@ -8,8 +8,8 @@ export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
 CHUNK_SIZE ?= 2000
 K ?= 5
 QUERY ?= What is the size of belgium?
-SEARCH_PATH ?= questions.json
-SAVE_SEARCH_PATH ?= data/output/search_results/output_json.json
+SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_public.json
+SAVE_SEARCH_PATH ?= data/output/search_results/UnansweredQuestions/dataset_docs_public.json
 SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/output_json.json
 
 

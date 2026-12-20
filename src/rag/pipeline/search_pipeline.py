@@ -70,7 +70,7 @@ def create_Student_search_results(
 
 
 def search_pipeline(
-    query: list[str], k: int, is_save: bool = False
+    query: list[model.UnansweredQuestion], k: int, is_save: bool = False
 ) -> model.StudentSearchResults | None:
     sources: list[model.MinimalSource] = []
 
@@ -85,13 +85,13 @@ def search_pipeline(
             [source.token_len for source in sources]
         ) / len(sources)
 
-        all_questions: list[model.UnansweredQuestion] = []
-
-        for q in query:
-            all_questions.append(model.UnansweredQuestion(question=q))
+        # all_questions: list[model.UnansweredQuestion] = []
+        #
+        # for q in query:
+        #     all_questions.append(model.UnansweredQuestion(question=q))
 
         search_results: list[model.MinimalSearchResults] = create_all_search_results(
-            all_questions,
+            query,
             sources,
             doc_freq,
             average_chunk_token_lenght,
@@ -104,7 +104,8 @@ def search_pipeline(
 
         if is_save:
             transfo.search_results_to_json(
-                student_results, "data/output/search_results/output_json.json"
+                student_results,
+                "data/output/search_results/UnansweredQuestions/dataset_docs_public.json",
             )
         # else:
         #     print(
@@ -134,7 +135,9 @@ def search_pipeline(
         return None
 
 
-def answer_pipeline(query: list[str], k: int, is_api: bool = False) -> None | str:
+def answer_pipeline(
+    query: list[model.UnansweredQuestion], k: int, is_api: bool = False
+) -> None | str:
     results: model.StudentSearchResults | None = search_pipeline(query, k)
     answer_list: list[MinimalAnswer] = []
 
