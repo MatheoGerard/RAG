@@ -1,23 +1,73 @@
 from collections import Counter
+import re
+import unicodedata
 
 from tqdm import tqdm
 
 from rag.models import MinimalSource
+
+STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "for",
+        "from",
+        "has",
+        "have",
+        "he",
+        "in",
+        "is",
+        "it",
+        "its",
+        "of",
+        "on",
+        "or",
+        "she",
+        "that",
+        "the",
+        "their",
+        "them",
+        "they",
+        "this",
+        "to",
+        "was",
+        "were",
+        "will",
+        "with",
+    }
+)
+
+_COMBINING_MARKS_RE = re.compile(r"[\u0300-\u036f]")
+
+
+def _strip_accents(text: str) -> str:
+    normalized = unicodedata.normalize("NFKD", text)
+    return _COMBINING_MARKS_RE.sub("", normalized)
 
 
 def find_words(chunk: str) -> list[str]:
     words: list[str] = []
     new_word: list[str] = []
 
-    for c in chunk:
+    for c in _strip_accents(chunk):
         if c.isalpha() or c.isdigit() or c == "_":
             new_word.append(c)
         elif new_word:
-            words.append("".join(new_word))
+            candidate = "".join(new_word)
+            if any(ch.isalnum() for ch in candidate):
+                words.append(candidate)
             new_word.clear()
 
     if new_word:
-        words.append("".join(new_word))
+        candidate = "".join(new_word)
+        if any(ch.isalnum() for ch in candidate):
+            words.append(candidate)
 
     return words
 
@@ -58,15 +108,16 @@ def _split_segment(segment: str) -> list[str]:
     return parts
 
 
-def cut_camel(words: list[str]) -> list[str]:
+def _normalize_tokens(words: list[str], *, filter_stopwords: bool) -> list[str]:
     tokens: list[str] = []
 
     for word in words:
         if not word:
             continue
 
+        candidates: list[str] = []
         full_lower = word.lower()
-        tokens.append(full_lower)
+        candidates.append(full_lower)
 
         seen_for_word = {full_lower}
 
@@ -77,19 +128,32 @@ def cut_camel(words: list[str]) -> list[str]:
             for part in _split_segment(segment):
                 if part and part not in seen_for_word:
                     seen_for_word.add(part)
-                    tokens.append(part)
+                    candidates.append(part)
+
+        for tok in candidates:
+            if len(tok) <= 1 and not tok.isdigit():
+                continue
+            if filter_stopwords and tok in STOPWORDS:
+                continue
+            tokens.append(tok)
 
     return tokens
+
+
+def cut_camel(words: list[str]) -> list[str]:
+    return _normalize_tokens(words, filter_stopwords=True)
 
 
 def chunk_tokenization(sources: list[MinimalSource]) -> None:
     iterator = tqdm(sources, desc="Chunk tokenization...")
 
     for chunk in iterator:
-        tokens: list[str] = cut_camel(find_words(chunk.text))
+        tokens: list[str] = _normalize_tokens(
+            find_words(chunk.text), filter_stopwords=True
+        )
         chunk.token_freq = Counter(tokens)
         chunk.token_len = len(tokens)
 
 
 def chunk_question(question: str) -> list[str]:
-    return cut_camel(find_words(question))
+    return _normalize_tokens(find_words(question), filter_stopwords=False)

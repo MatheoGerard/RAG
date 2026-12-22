@@ -28,8 +28,8 @@ def compute_bm25_score(
     question_token: list[str],
     nb_docs: int,
     average_len_docs: float,
-    k1: float = 1.1,
-    b: float = 0.9,
+    k1: float = 0.45,
+    b: float = 0.75,
 ) -> float:
     total_score: float = 0.0
 
