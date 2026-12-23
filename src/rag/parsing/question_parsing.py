@@ -5,7 +5,7 @@ from rag.models import UnansweredQuestion as UQ
 
 
 def define_questions(question_json: Path) -> list[UQ]:
-    questions: list[dict[str, str]]
+    questions: dict[str, list[dict[str, str]]]
     content: str = ""
     return_questions: list[UQ] = []
     with open(question_json) as file:

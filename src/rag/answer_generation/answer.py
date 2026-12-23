@@ -1,5 +1,7 @@
-import torch
+from typing import Any
+
 import rag.models as model
+import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 
@@ -7,7 +9,7 @@ def generate_answer(
     query: str,
     search_result: model.StudentSearchResults | None,
     sources_found: str | None,
-) -> str:
+) -> Any:
 
     model_name = "Qwen/Qwen3-0.6B"
     d_type = torch.float32
@@ -29,7 +31,8 @@ def generate_answer(
 
     prompt = (
         "<|im_start|>system\n"
-        "You are a precise assistant. Answer the user's question using ONLY the provided context. "
+        "You are a precise assistant. Answer the user's question using ONLY "
+        "the provided context. "
         "Be concise and factual.\n"
         "<|im_end|>\n"
         "<|im_start|>user\n"
@@ -50,19 +53,16 @@ def generate_answer(
     model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
 
     generated_ids = model.generate(**model_inputs, max_new_tokens=100)
-    output_ids = generated_ids[0][len(model_inputs.input_ids[0]) :].tolist()
+    output_ids = generated_ids[0][len(model_inputs.input_ids[0]):].tolist()
 
-    # parsing thinking content
     try:
         index = len(output_ids) - output_ids[::-1].index(151668)
     except ValueError:
         index = 0
 
-    # thinking_content = tokenizer.decode(
-    #     output_ids[:index], skip_special_tokens=True
-    # ).strip("\n")
-    content = tokenizer.decode(output_ids[index:], skip_special_tokens=True).strip("\n")
+    content = tokenizer.decode(
+        output_ids[index:], skip_special_tokens=True
+    ).strip("\n")
 
-    # print("thinking content:", thinking_content)
     print("content:", content)
     return content

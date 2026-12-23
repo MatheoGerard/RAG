@@ -1,4 +1,5 @@
 import json
+
 from tqdm import tqdm
 
 import rag.BM25 as bm25
@@ -66,7 +67,9 @@ def create_all_search_results(
 def create_Student_search_results(
     search_result: list[model.MinimalSearchResults], nb_sources: int
 ) -> model.StudentSearchResults:
-    return model.StudentSearchResults(search_results=search_result, k=nb_sources)
+    return model.StudentSearchResults(
+        search_results=search_result, k=nb_sources
+    )
 
 
 def search_pipeline(
@@ -85,48 +88,26 @@ def search_pipeline(
             [source.token_len for source in sources]
         ) / len(sources)
 
-        # all_questions: list[model.UnansweredQuestion] = []
-        #
-        # for q in query:
-        #     all_questions.append(model.UnansweredQuestion(question=q))
-
-        search_results: list[model.MinimalSearchResults] = create_all_search_results(
-            query,
-            sources,
-            doc_freq,
-            average_chunk_token_lenght,
-            k,
+        search_results: list[model.MinimalSearchResults] = (
+            create_all_search_results(
+                query,
+                sources,
+                doc_freq,
+                average_chunk_token_lenght,
+                k,
+            )
         )
 
-        student_results: model.StudentSearchResults = create_Student_search_results(
-            search_results, k
+        student_results: model.StudentSearchResults = (
+            create_Student_search_results(search_results, k)
         )
 
         if is_save:
             transfo.search_results_to_json(
                 student_results,
-                "data/output/search_results/UnansweredQuestions/dataset_docs_public.json",
+                "data/output/search_results/UnansweredQuestions/"
+                "dataset_docs_public.json",
             )
-        # else:
-        #     print(
-        #         student_results.model_dump_json(
-        #             indent=4,
-        #             exclude={
-        #                 "search_results": {
-        #                     "__all__": {
-        #                         "retrieved_sources": {
-        #                             "__all__": {
-        #                                 "name",
-        #                                 "part",
-        #                                 "token_freq",
-        #                                 "token_len",
-        #                             }
-        #                         }
-        #                     }
-        #                 }
-        #             },
-        #         )
-        #     )
 
         return student_results
 
@@ -153,7 +134,9 @@ def answer_pipeline(
         )
 
         results_answer: model.StudentSearchResultsAndAnswer = (
-            model.StudentSearchResultsAndAnswer(search_results=answer_list, k=k)
+            model.StudentSearchResultsAndAnswer(
+                search_results=answer_list, k=k
+            )
         )
         print(
             results_answer.model_dump_json(
@@ -180,14 +163,18 @@ def answer_pipeline(
     return None
 
 
-def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
+def data_answer_pipeline(
+    student_search_results_path: str, save_directory: str
+) -> None:
     search_results: dict
     answer_list: list[MinimalAnswer] = []
 
     with open(student_search_results_path, "r") as file:
         search_results = json.load(file)
 
-    iterator = tqdm(search_results["search_results"], desc="Answering question...")
+    iterator = tqdm(
+        search_results["search_results"], desc="Answering question..."
+    )
 
     for result in iterator:
         sources: str = ""

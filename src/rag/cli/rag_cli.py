@@ -9,14 +9,20 @@ class RagCli:
         pipe.indexing_pipeline(max_chunk_size)
 
     def search(self, query: str, k: int = 5) -> None:
-        question: model.UnansweredQuestion = model.UnansweredQuestion(question=query)
+        question: model.UnansweredQuestion = model.UnansweredQuestion(
+            question=query
+        )
         pipe.search_pipeline([question], k)
 
     def answer(self, query: str, k: int = 5) -> None:
-        question: model.UnansweredQuestion = model.UnansweredQuestion(question=query)
+        question: model.UnansweredQuestion = model.UnansweredQuestion(
+            question=query
+        )
         pipe.answer_pipeline([question], k)
 
-    def search_dataset(self, dataset_path: str, k: int, save_directory: str) -> None:
+    def search_dataset(
+        self, dataset_path: str, k: int, save_directory: str
+    ) -> None:
         questions: list[model.UnansweredQuestion] = parsing.define_questions(
             Path(dataset_path)
         )
