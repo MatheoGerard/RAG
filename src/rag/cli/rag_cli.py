@@ -1,7 +1,9 @@
-import rag.models as model
 from pathlib import Path
+
+import rag.models as model
 import rag.parsing as parsing
 import rag.pipeline as pipe
+import rag.evaluate as eval
 
 
 class RagCli:
@@ -33,3 +35,8 @@ class RagCli:
         self, student_search_results_path: str, save_directory: str
     ) -> None:
         pipe.data_answer_pipeline(student_search_results_path, save_directory)
+
+    def evaluate(
+        self, student_search_results_path: str, dataset_path: str
+    ) -> None:
+        eval.evaluate_results(student_search_results_path, dataset_path)

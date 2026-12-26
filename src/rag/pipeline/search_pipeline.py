@@ -78,7 +78,7 @@ def search_pipeline(
     sources: list[model.MinimalSource] = []
 
     try:
-        with open("chunks.json", "r") as f:
+        with open("data/processed/chunks.json", "r") as f:
             sources = idx.create_sources(f.read())
 
         idx.chunk_tokenization(sources)

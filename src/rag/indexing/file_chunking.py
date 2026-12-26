@@ -142,7 +142,7 @@ def create_json_file(
 ) -> None:
     all_chunks = py_chunks + md_chunks
 
-    with open(output_path.name, "a") as f:
+    with open(output_path, "a") as f:
         f.write(json.dumps(all_chunks, indent=2, ensure_ascii=False))
 
 

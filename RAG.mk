@@ -11,6 +11,7 @@ QUERY ?= What is the size of belgium?
 SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_public.json
 SAVE_SEARCH_PATH ?= data/output/search_results/UnansweredQuestions/dataset_docs_public.json
 SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/output_json.json
+ANSWER_PATH ?= data/datasets/AnsweredQuestions/dataset_docs_public.json
 
 
 install:
@@ -30,6 +31,9 @@ answer:
 
 answer_dataset:
 	uv run python -m src answer_dataset -student_search_results_path "$(SAVE_SEARCH_PATH)" -save_directory "$(SAVE_ANSWER_PATH)"
+
+evaluate:
+	uv run python -m src evaluate -student_search_results_path "$(SAVE_SEARCH_PATH)" -dataset_path "$(ANSWER_PATH)"
 
 api:
 	uv run uvicorn src.rag.api.setup_api:app --reload --port 8000

@@ -4,9 +4,9 @@ import rag.indexing as idx
 
 
 def indexing_pipeline(max_chunk_size: int) -> None:
-    json_path: Path = Path("chunks.json")
+    json_path: Path = Path("data/processed/chunks.json")
     json_path.unlink(True)
-    json_path = Path("chunks.json")
+    json_path = Path("data/processed/chunks.json")
 
     py_files: list[Path] = []
     md_files: list[Path] = []
