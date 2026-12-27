@@ -14,6 +14,7 @@ dependencies = [
     "accelerate",
     "fastapi",
     "uvicorn",
+    "PyStemmer",
 ]
 
 [project.scripts]

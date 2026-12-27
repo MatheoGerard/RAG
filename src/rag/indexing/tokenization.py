@@ -1,3 +1,4 @@
+import Stemmer
 from collections import Counter
 import re
 import unicodedata
@@ -5,6 +6,8 @@ import unicodedata
 from tqdm import tqdm
 
 from rag.models import MinimalSource
+
+_STEMMER = Stemmer.Stemmer("english")
 
 STOPWORDS: frozenset[str] = frozenset(
     {
@@ -40,6 +43,16 @@ STOPWORDS: frozenset[str] = frozenset(
         "were",
         "will",
         "with",
+        "how",
+        "what",
+        "which",
+        "when",
+        "where",
+        "why",
+        "does",
+        "do",
+        "can",
+        "i",
     }
 )
 
@@ -137,8 +150,14 @@ def _normalize_tokens(
                 continue
             if filter_stopwords and tok in STOPWORDS:
                 continue
+            # tokens.append(_STEMMER.stemWord(tok))
+            # tokens.append(tok)
             tokens.append(tok)
-
+            stem = _STEMMER.stemWord(tok)
+            if stem != tok:
+                tokens.append(f"~{stem}")
+            else:
+                tokens.append(f"~{tok}")
     return tokens
 
 

@@ -1,9 +1,9 @@
 from pathlib import Path
 
+import rag.evaluate as eval
 import rag.models as model
 import rag.parsing as parsing
 import rag.pipeline as pipe
-import rag.evaluate as eval
 
 
 class RagCli:
@@ -28,8 +28,7 @@ class RagCli:
         questions: list[model.UnansweredQuestion] = parsing.define_questions(
             Path(dataset_path)
         )
-        # NOTE: add save file path
-        pipe.search_pipeline(questions, k, True)
+        pipe.search_pipeline(questions, k, save_directory)
 
     def answer_dataset(
         self, student_search_results_path: str, save_directory: str

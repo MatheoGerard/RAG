@@ -73,7 +73,7 @@ def create_Student_search_results(
 
 
 def search_pipeline(
-    query: list[model.UnansweredQuestion], k: int, is_save: bool = False
+    query: list[model.UnansweredQuestion], k: int, save_path: str = ""
 ) -> model.StudentSearchResults | None:
     sources: list[model.MinimalSource] = []
 
@@ -102,16 +102,15 @@ def search_pipeline(
             create_Student_search_results(search_results, k)
         )
 
-        if is_save:
-            transfo.search_results_to_json(
-                student_results,
-                "data/output/search_results/UnansweredQuestions/"
-                "dataset_docs_public.json",
-            )
+        if save_path:
+            transfo.search_results_to_json(student_results, save_path)
 
         return student_results
 
     except FileNotFoundError as e:
+        print(e)
+        return None
+    except PermissionError as e:
         print(e)
         return None
 
@@ -169,36 +168,46 @@ def data_answer_pipeline(
     search_results: dict
     answer_list: list[MinimalAnswer] = []
 
-    with open(student_search_results_path, "r") as file:
-        search_results = json.load(file)
+    try:
+        with open(student_search_results_path, "r") as file:
+            search_results = json.load(file)
 
-    iterator = tqdm(
-        search_results["search_results"], desc="Answering question..."
-    )
+        iterator = tqdm(
+            search_results["search_results"], desc="Answering question..."
+        )
 
-    for result in iterator:
-        sources: str = ""
+        for result in iterator:
+            sources: str = ""
 
-        for source in result["retrieved_sources"]:
-            sources += source["text"]
+            for source in result["retrieved_sources"]:
+                sources += source["text"]
 
-        answer: str = gen.generate_answer(result["question"], None, sources)
-        answer_list.append(
-            model.MinimalAnswer(
-                question_id=result["question_id"],
-                question=result["question"],
-                retrieved_sources=result["retrieved_sources"],
-                answer=answer,
+            answer: str = gen.generate_answer(
+                result["question"], None, sources
+            )
+            answer_list.append(
+                model.MinimalAnswer(
+                    question_id=result["question_id"],
+                    question=result["question"],
+                    retrieved_sources=result["retrieved_sources"],
+                    answer=answer,
+                )
+            )
+
+        results_answer: model.StudentSearchResultsAndAnswer = (
+            model.StudentSearchResultsAndAnswer(
+                search_results=answer_list, k=search_results["k"]
             )
         )
 
-    results_answer: model.StudentSearchResultsAndAnswer = (
-        model.StudentSearchResultsAndAnswer(
-            search_results=answer_list, k=search_results["k"]
-        )
-    )
+        transfo.search_results_to_json(results_answer, save_directory)
 
-    transfo.search_results_to_json(
-        results_answer,
-        "data/output/search_results_and_answer/output_json.json",
-    )
+    except json.JSONDecodeError as e:
+        print(
+            f"{student_search_results_path} is not in a correct"
+            f" json syntax!: {e}"
+        )
+    except PermissionError as e:
+        print(e)
+    except FileNotFoundError as e:
+        print(e)
