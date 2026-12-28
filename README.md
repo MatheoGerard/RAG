@@ -102,22 +102,22 @@ flowchart LR
 
 ## Chunking strategy
 
+Each chunk keeps its file path and character positions, which are used for evaluation. The maximum chunk size is 2000 characters by default.
+
 ### Python
 
 ![Python chunking animation](assets/chunking_python.gif)
+
+- Files are parsed with `ast`, and each top-level function or class becomes a chunk.
+- A definition longer than the maximum size is split into chunks with 200 characters of overlap.
+- Module-level code outside functions and classes is not indexed.
 
 ### Markdown
 
 ![Markdown chunking animation](assets/chunking_markdown.gif)
 
-### Rules
-
-- **Python files** are parsed with `ast`. Each top-level function or class becomes a chunk.
-- **Markdown files** are split at headings.
-- A definition or section longer than the maximum size (2000 characters by default) is split into overlapping chunks: 200 characters of overlap for Python, 150 for Markdown.
-- Each chunk keeps its file path and character positions, which are used for evaluation.
-
-Module-level code outside functions and classes is not indexed.
+- Files are split at headings.
+- A section longer than the maximum size is split into chunks with 150 characters of overlap.
 
 ## Retrieval method
 
