@@ -35,7 +35,9 @@ class RagCli:
             Number of results to retrieve. Default is 5.
         """
 
-        question: model.UnansweredQuestion = model.UnansweredQuestion(question=query)
+        question: model.UnansweredQuestion = model.UnansweredQuestion(
+            question=query
+        )
         pipe.search_pipeline([question], k)
 
     def answer(self, query: str, k: int = 5) -> None:
@@ -50,10 +52,14 @@ class RagCli:
             Number of results to retrieve. Default is 5.
         """
 
-        question: model.UnansweredQuestion = model.UnansweredQuestion(question=query)
+        question: model.UnansweredQuestion = model.UnansweredQuestion(
+            question=query
+        )
         pipe.answer_pipeline([question], k)
 
-    def search_dataset(self, dataset_path: str, k: int, save_directory: str) -> None:
+    def search_dataset(
+        self, dataset_path: str, k: int, save_directory: str
+    ) -> None:
         """
         Run the search pipeline on every question of a dataset.
 
@@ -88,7 +94,9 @@ class RagCli:
 
         pipe.data_answer_pipeline(student_search_results_path, save_directory)
 
-    def evaluate(self, student_search_results_path: str, dataset_path: str) -> None:
+    def evaluate(
+        self, student_search_results_path: str, dataset_path: str
+    ) -> None:
         """
         Evaluate search results against a dataset.
 

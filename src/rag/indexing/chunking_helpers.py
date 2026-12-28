@@ -49,7 +49,9 @@ def create_ast_nodes(content: str) -> list[ast.AST]:
 
     nodes: list[ast.AST] = []
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        if isinstance(
+            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        ):
             nodes.append(node)
     return nodes
 

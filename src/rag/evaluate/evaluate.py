@@ -178,28 +178,40 @@ def evaluate_results(student_path: str, answer_path: str) -> None:
         for res, ans in zip(student_results, answer):
             if len(res["retrieved_sources"]) >= 3:
                 if isinstance(score_k3, float):
-                    score_k3 += compute_recall(res, ans, 3) / len(student_results)
+                    score_k3 += compute_recall(res, ans, 3) / len(
+                        student_results
+                    )
                     score_k3 = round(score_k3, 3)
             else:
-                score_k3 = "There is no enough student results to compute a recall@3"
+                score_k3 = (
+                    "There is no enough student results to compute a recall@3"
+                )
                 break
 
         for res, ans in zip(student_results, answer):
             if len(res["retrieved_sources"]) >= 5:
                 if isinstance(score_k5, float):
-                    score_k5 += compute_recall(res, ans, 5) / len(student_results)
+                    score_k5 += compute_recall(res, ans, 5) / len(
+                        student_results
+                    )
                     score_k5 = round(score_k5, 3)
             else:
-                score_k5 = "There is no enough student results to compute a recall@5"
+                score_k5 = (
+                    "There is no enough student results to compute a recall@5"
+                )
                 break
 
         for res, ans in zip(student_results, answer):
             if len(res["retrieved_sources"]) >= 10:
                 if isinstance(score_k10, float):
-                    score_k10 += compute_recall(res, ans, 10) / len(student_results)
+                    score_k10 += compute_recall(res, ans, 10) / len(
+                        student_results
+                    )
                     score_k10 = round(score_k10, 3)
             else:
-                score_k10 = "There is no enough student results to compute a recall@10"
+                score_k10 = (
+                    "There is no enough student results to compute a recall@10"
+                )
                 break
 
         print_scores([score_k1, score_k3, score_k5, score_k10])

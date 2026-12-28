@@ -57,16 +57,20 @@ def generate_answer(
 
     prompt = (
         "<|im_start|>system\n"
-        "You are a precise assistant. Answer the user's question using ONLY "
-        "the provided context. "
-        "Be concise and factual.\n"
+        "You are a helpful assistant. Answer the user's question using ONLY "
+        "the provided context, never your own knowledge. "
+        "If the context contains the answer, explain it clearly and naturally."
+        " If it only answers part of the question, answer that part and say "
+        "what is missing. "
+        "If it does not contain the answer, reply exactly: "
+        '"I don\'t have this information in my context."\n'
         "<|im_end|>\n"
         "<|im_start|>user\n"
         f"Context:\n{sources}\n\n"
         f"Question: {query}\n"
         "<|im_end|>\n"
         "<|im_start|>assistant\n"
-        "<think>\n\n</think>\n"
+        "<think>\n\n</think>\n\n"
     )
 
     messages = [{"role": "user", "content": prompt}]
@@ -86,7 +90,9 @@ def generate_answer(
     except ValueError:
         index = 0
 
-    content = tokenizer.decode(output_ids[index:], skip_special_tokens=True).strip("\n")
+    content = tokenizer.decode(
+        output_ids[index:], skip_special_tokens=True
+    ).strip("\n")
 
     print("content:", content)
     return content

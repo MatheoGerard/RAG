@@ -1,10 +1,11 @@
-import rag.models as model
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+
+import rag.models as model
 import rag.pipeline as pipe
 
 
@@ -24,6 +25,7 @@ class AskRequest(BaseModel):
 app = FastAPI()
 base_folder = Path(__file__).resolve().parent
 folder = base_folder
+upload_dir = base_folder / "../../../data/raw/vllm-0.10.1/uploads"
 
 app.mount("/static", StaticFiles(directory=folder), name="static")
 
@@ -49,18 +51,6 @@ def ask_query(js_load: model.UnansweredQuestion) -> dict[str, str]:
 
     A new `UnansweredQuestion` is built from the question text only, then
     passed to the answer pipeline.
-
-    Parameters
-    ----------
-    js_load : model.UnansweredQuestion
-        The request body. Only its `question` field is used.
-
-    Returns
-    -------
-    dict of str to str
-        A dictionary with the keys ``"question_id"``, ``"question"`` and
-        ``"answer"``. The answer is ``"Not found"`` if the pipeline
-        returns None.
     """
 
     question_obj = model.UnansweredQuestion(question=js_load.question)
@@ -80,15 +70,37 @@ def ask_query(js_load: model.UnansweredQuestion) -> dict[str, str]:
     }
 
 
+@app.post("/upload")
+async def upload_files(
+    files: list[UploadFile] = File(...),
+) -> dict[str, list[str]]:
+    """
+    Save one or more uploaded files to the local uploads directory.
+    """
+
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    saved: list[str] = []
+
+    for file in files:
+        safe_name = Path(file.filename or "").name
+        if not safe_name:
+            raise HTTPException(
+                status_code=400,
+                detail="Nom de fichier invalide.",
+            )
+
+        target = upload_dir / safe_name
+        content = await file.read()
+        target.write_bytes(content)
+        saved.append(safe_name)
+
+    return {"saved": saved}
+
+
 @app.get("/ping")
 def ping() -> dict[str, str]:
     """
     Check that the server is running.
-
-    Returns
-    -------
-    dict of str to str
-        The dictionary ``{"status": "ok"}``.
     """
 
     return {"status": "ok"}

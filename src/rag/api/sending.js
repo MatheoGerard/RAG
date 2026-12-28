@@ -1,5 +1,7 @@
 const inputEl = document.getElementById("query");
 const sendBtn = document.getElementById("send");
+const uploadBtn = document.getElementById("uploadBtn");
+const fileInput = document.getElementById("fileInput");
 const previewEl = document.getElementById("answer_zone");
 
 function createMessage(className, text) {
@@ -9,6 +11,15 @@ function createMessage(className, text) {
 	previewEl.appendChild(msg);
 	previewEl.scrollTop = previewEl.scrollHeight;
 	return msg;
+}
+
+function createLoadingMessage() {
+	const loadingEl = document.createElement("div");
+	loadingEl.className = "msg msg-bot msg-loading";
+	loadingEl.innerHTML = "<span></span><span></span><span></span>";
+	previewEl.appendChild(loadingEl);
+	previewEl.scrollTop = previewEl.scrollHeight;
+	return loadingEl;
 }
 
 async function sendQuestion() {
@@ -22,11 +33,7 @@ async function sendQuestion() {
 	inputEl.value = "";
 	sendBtn.disabled = true;
 
-	const loadingEl = document.createElement("div");
-	loadingEl.className = "msg msg-bot msg-loading";
-	loadingEl.innerHTML = '<span></span><span></span><span></span>';
-	previewEl.appendChild(loadingEl);
-	previewEl.scrollTop = previewEl.scrollHeight;
+	const loadingEl = createLoadingMessage();
 
 	try {
 		const response = await fetch("/ask", {
@@ -41,7 +48,7 @@ async function sendQuestion() {
 			: JSON.stringify(data.answer, null, 2);
 
 		loadingEl.classList.remove("msg-loading");
-		loadingEl.textContent = answer;
+		loadingEl.textContent = response.ok ? answer : `Erreur : ${data.detail ?? answer}`;
 	} catch (err) {
 		loadingEl.classList.remove("msg-loading");
 		loadingEl.classList.add("msg-error");
@@ -53,6 +60,45 @@ async function sendQuestion() {
 	}
 }
 
+async function uploadFiles(files) {
+	if (!files || !files.length) {
+		return;
+	}
+
+	const formData = new FormData();
+	for (const file of files) {
+		formData.append("files", file);
+	}
+
+	uploadBtn.disabled = true;
+	const statusEl = createLoadingMessage();
+
+	try {
+		const response = await fetch("/upload", {
+			method: "POST",
+			body: formData
+		});
+
+		const data = await response.json();
+		statusEl.classList.remove("msg-loading");
+
+		if (response.ok) {
+			statusEl.textContent = `Fichier(s) ajouté(s) : ${data.saved.join(", ")}`;
+		} else {
+			statusEl.classList.add("msg-error");
+			statusEl.textContent = `Erreur upload : ${data.detail ?? response.status}`;
+		}
+	} catch (err) {
+		statusEl.classList.remove("msg-loading");
+		statusEl.classList.add("msg-error");
+		statusEl.textContent = "Erreur réseau : " + err.message;
+	} finally {
+		uploadBtn.disabled = false;
+		fileInput.value = "";
+		previewEl.scrollTop = previewEl.scrollHeight;
+	}
+}
+
 sendBtn.addEventListener("click", sendQuestion);
 
 inputEl.addEventListener("keydown", (e) => {
@@ -60,4 +106,37 @@ inputEl.addEventListener("keydown", (e) => {
 		e.preventDefault();
 		sendQuestion();
 	}
+});
+
+uploadBtn.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", () => {
+	uploadFiles(fileInput.files);
+});
+
+let dragCounter = 0;
+
+window.addEventListener("dragenter", (e) => {
+	e.preventDefault();
+	dragCounter += 1;
+	document.body.classList.add("is-dragover");
+});
+
+window.addEventListener("dragover", (e) => {
+	e.preventDefault();
+});
+
+window.addEventListener("dragleave", () => {
+	dragCounter -= 1;
+	if (dragCounter <= 0) {
+		dragCounter = 0;
+		document.body.classList.remove("is-dragover");
+	}
+});
+
+window.addEventListener("drop", (e) => {
+	e.preventDefault();
+	dragCounter = 0;
+	document.body.classList.remove("is-dragover");
+	uploadFiles(e.dataTransfer?.files);
 });

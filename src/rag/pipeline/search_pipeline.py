@@ -126,7 +126,9 @@ def create_Student_search_results(
         The object containing the results and `k`.
     """
 
-    return model.StudentSearchResults(search_results=search_result, k=nb_sources)
+    return model.StudentSearchResults(
+        search_results=search_result, k=nb_sources
+    )
 
 
 def search_pipeline(
@@ -176,16 +178,18 @@ def search_pipeline(
             [source.token_len for source in sources]
         ) / len(sources)
 
-        search_results: list[model.MinimalSearchResults] = create_all_search_results(
-            query,
-            sources,
-            doc_freq,
-            average_chunk_token_lenght,
-            k,
+        search_results: list[model.MinimalSearchResults] = (
+            create_all_search_results(
+                query,
+                sources,
+                doc_freq,
+                average_chunk_token_lenght,
+                k,
+            )
         )
 
-        student_results: model.StudentSearchResults = create_Student_search_results(
-            search_results, k
+        student_results: model.StudentSearchResults = (
+            create_Student_search_results(search_results, k)
         )
 
         if save_path:
@@ -241,7 +245,9 @@ def answer_pipeline(
         )
 
         results_answer: model.StudentSearchResultsAndAnswer = (
-            model.StudentSearchResultsAndAnswer(search_results=answer_list, k=k)
+            model.StudentSearchResultsAndAnswer(
+                search_results=answer_list, k=k
+            )
         )
         print(
             results_answer.model_dump_json(
@@ -268,7 +274,9 @@ def answer_pipeline(
     return None
 
 
-def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
+def data_answer_pipeline(
+    student_search_results_path: str, save_directory: str
+) -> None:
     """
     Generate an answer for every question of a search results file.
 
@@ -297,7 +305,9 @@ def data_answer_pipeline(student_search_results_path: str, save_directory: str) 
         with open(student_search_results_path, "r") as file:
             search_results = json.load(file)
 
-        iterator = tqdm(search_results["search_results"], desc="Answering question...")
+        iterator = tqdm(
+            search_results["search_results"], desc="Answering question..."
+        )
 
         for result in iterator:
             sources: str = ""
@@ -305,7 +315,9 @@ def data_answer_pipeline(student_search_results_path: str, save_directory: str) 
             for source in result["retrieved_sources"]:
                 sources += source["text"]
 
-            answer: str = gen.generate_answer(result["question"], None, sources)
+            answer: str = gen.generate_answer(
+                result["question"], None, sources
+            )
             answer_list.append(
                 model.MinimalAnswer(
                     question_id=result["question_id"],
@@ -324,7 +336,10 @@ def data_answer_pipeline(student_search_results_path: str, save_directory: str) 
         transfo.search_results_to_json(results_answer, save_directory)
 
     except json.JSONDecodeError as e:
-        print(f"{student_search_results_path} is not in a correct json syntax!: {e}")
+        print(
+            f"{student_search_results_path} is not in a"
+            f" correct json syntax!: {e}"
+        )
     except PermissionError as e:
         print(e)
     except FileNotFoundError as e:

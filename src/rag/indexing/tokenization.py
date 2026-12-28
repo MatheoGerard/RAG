@@ -178,7 +178,9 @@ def _split_segment(segment: str) -> list[str]:
     return parts
 
 
-def _normalize_tokens(words: list[str], *, filter_stopwords: bool) -> list[str]:
+def _normalize_tokens(
+    words: list[str], *, filter_stopwords: bool
+) -> list[str]:
     """
     Turn words into normalized tokens, including their parts and stems.
 

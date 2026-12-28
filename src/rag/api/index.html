@@ -26,6 +26,18 @@
 			<form id="prompt" class="composer" onsubmit="return false;">
 				<label for="query" class="sr-only">Ask me anything...</label>
 				<div class="composer-box">
+					<button type="button" id="uploadBtn" aria-label="Attach files" title="Add files">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path d="M12 5v14M5 12h14" />
+						</svg>
+					</button>
+					<input
+						type="file"
+						id="fileInput"
+						accept=".py,.md,.txt,.pdf"
+						multiple
+						hidden
+					/>
 					<input
 						type="text"
 						id="query"
@@ -41,7 +53,7 @@
 						</svg>
 					</button>
 				</div>
-				<p class="footnote">Press the button to query your local RAG pipeline.</p>
+				<p class="footnote">Press Enter to ask, or drop files anywhere to upload.</p>
 			</form>
 		</main>
 

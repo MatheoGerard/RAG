@@ -9,15 +9,15 @@ CHUNK_SIZE ?= 2000
 K ?= 5
 QUERY ?= What is the size of belgium?
 
-# SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_private.json
-# SAVE_SEARCH_PATH ?= data/output/search_results/dataset_docs_private.json
-# SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/dataset_docs_private.json
-# ANSWER_PATH ?= data/datasets/AnsweredQuestions/dataset_docs_private.json
-#
-SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_public.json
-SAVE_SEARCH_PATH ?= data/output/search_results/dataset_docs_public.json
-SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/dataset_docs_public.json
-ANSWER_PATH ?= data/datasets/AnsweredQuestions/dataset_docs_public.json
+SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_private.json
+SAVE_SEARCH_PATH ?= data/output/search_results/dataset_docs_private.json
+SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/dataset_docs_private.json
+ANSWER_PATH ?= data/datasets/AnsweredQuestions/dataset_docs_private.json
+
+# SEARCH_PATH ?= data/datasets/UnansweredQuestions/dataset_docs_public.json
+# SAVE_SEARCH_PATH ?= data/output/search_results/dataset_docs_public.json
+# SAVE_ANSWER_PATH ?= data/output/search_results_and_answer/dataset_docs_public.json
+# ANSWER_PATH ?= data/datasets/AnsweredQuestions/dataset_docs_public.json
 
 
 install:

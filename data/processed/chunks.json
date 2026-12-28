@@ -117624,6 +117624,46 @@
     "text": "### Images (ShareGPT4V)\n\nStart vLLM:\n\n```bash\npython -m vllm.entrypoints.openai.api_server \\\n  --model Qwen/Qwen2.5-VL-7B-Instruct \\\n  --dtype bfloat16 \\\n  --limit-mm-per-prompt '{\"image\": 1}' \\\n  --allowed-local-media-path /path/to/sharegpt4v/images\n```\n\nSend requests with images:\n\n```bash\npython benchmarks/benchmark_serving.py \\\n  --backend openai-chat \\\n  --model Qwen/Qwen2.5-VL-7B-Instruct \\\n  --dataset-name sharegpt \\\n  --dataset-path /path/to/ShareGPT4V/sharegpt4v_instruct_gpt4-vision_cap100k.json \\\n  --num-prompts 100 \\\n  --save-result \\\n  --result-dir ~/vllm_benchmark_results \\\n  --save-detailed \\\n  --endpoint /v1/chat/completion\n```\n\n</details>\n"
   },
   {
+    "file_path": "data/raw/vllm-0.10.1/uploads/Bakery.md",
+    "name": "# Lunar Bakery Survival Manual (2042 Edition)",
+    "part": 0,
+    "first_character_index": 0,
+    "last_character_index": 47,
+    "text": "# Lunar Bakery Survival Manual (2042 Edition)\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/Bakery.md",
+    "name": "## 1. Context and Low-Gravity Specifics",
+    "part": 0,
+    "first_character_index": 47,
+    "last_character_index": 577,
+    "text": "## 1. Context and Low-Gravity Specifics\n\nBaking inside Clavius Crater requires immediate adjustments compared to Earth protocols:\n\n- **Dough proofing**: Gas expansion behaves the same, but natural convection is nearly absent. Use fan-assisted proofers at `28 °C` with `78%` relative humidity.\n- **Hybrid flour**: A `12%` blend of durum wheat and compacted spirulina prevents dust dispersion during mixing.\n- **Crust**: Under slightly reduced cabin pressure (`0.85 bar`), surface evaporation is faster; reduce bake time by `15%`.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/Bakery.md",
+    "name": "## 2. Reference Recipe: Regolith Loaf",
+    "part": 0,
+    "first_character_index": 577,
+    "last_character_index": 1057,
+    "text": "## 2. Reference Recipe: Regolith Loaf\n\n- **Ingredients**:\n  - `500 g` Clavius-B hybrid flour\n  - `330 g` filtered recycled water\n  - `10 g` mineral salt\n  - `8 g` freeze-dried yeast\n  - `25 g` toasted poppy seeds\n- **Method**:\n  1. Mix on low for `4 min`, then knead for `6 min`.\n  2. Bulk ferment for `90 min` in a sealed vessel.\n  3. Shape into tight rounds to compensate for the lack of gravitational settling.\n  4. Bake for `22 min` at `235 °C` with initial steam injection.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/Bakery.md",
+    "name": "## 3. Common Faults and Diagnostics",
+    "part": 0,
+    "first_character_index": 1057,
+    "last_character_index": 1430,
+    "text": "## 3. Common Faults and Diagnostics\n\n| Symptom | Likely Cause | Corrective Action |\n| :--- | :--- | :--- |\n| Erratic crumb alveoli | Poor degasser calibration | Purge the chamber and run a test cycle |\n| Pale crust | Steam flow left on too long | Cut injection after minute 3 |\n| Metallic odor | Saturated carbon filter | Replace cartridge `FC-09` before the next shift |\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/Bakery.md",
+    "name": "## 4. Sample RAG Test Questions",
+    "part": 0,
+    "first_character_index": 1430,
+    "last_character_index": 1601,
+    "text": "## 4. Sample RAG Test Questions\n\n- *What spirulina ratio is recommended to limit dust?* (`12%`)\n- *Which cartridge code should be replaced for a metallic odor?* (`FC-09`)\n"
+  },
+  {
     "file_path": "data/raw/vllm-0.10.1/examples/others/logging_configuration.md",
     "name": "# Logging Configuration",
     "part": 0,
