@@ -13,6 +13,23 @@ import rag.output_transformer as transfo
 def find_token_frequencie_in_file(
     sources: list[model.MinimalSource],
 ) -> dict[str, int]:
+    """
+    Compute the document frequency of every token across the chunks.
+
+    Each chunk counts as one document. A token is counted once per chunk,
+    however many times it appears in it.
+
+    Parameters
+    ----------
+    sources : list of model.MinimalSource
+        Tokenized chunks, whose `token_freq` attribute is already filled.
+
+    Returns
+    -------
+    dict of str to int
+        Mapping from each token to the number of chunks containing it.
+    """
+
     doc_frequency: dict[str, int] = {}
 
     for chunk in sources:
@@ -34,6 +51,32 @@ def create_all_search_results(
     average_chunk_token_lenght: float,
     nb_sources: int,
 ) -> list[model.MinimalSearchResults]:
+    """
+    Retrieve the best-scoring chunks for each question using BM25.
+
+    For each question, the chunks with a positive score are sorted by
+    decreasing score, and the first `nb_sources` are kept.
+
+    Parameters
+    ----------
+    all_qestions : list of model.UnansweredQuestion
+        The questions to search for.
+    sources : list of model.MinimalSource
+        Tokenized chunks to search in.
+    doc_freq : dict of str to int
+        Mapping from each token to the number of chunks containing it.
+    average_chunk_token_lenght : float
+        Average number of tokens per chunk.
+    nb_sources : int
+        Maximum number of chunks to retrieve per question.
+
+    Returns
+    -------
+    list of model.MinimalSearchResults
+        One result per question, in the same order as `all_qestions`. A
+        result can contain fewer than `nb_sources` chunks, or none.
+    """
+
     search_results: list[model.MinimalSearchResults] = []
 
     for question in all_qestions:
@@ -67,14 +110,59 @@ def create_all_search_results(
 def create_Student_search_results(
     search_result: list[model.MinimalSearchResults], nb_sources: int
 ) -> model.StudentSearchResults:
-    return model.StudentSearchResults(
-        search_results=search_result, k=nb_sources
-    )
+    """
+    Wrap search results in a `StudentSearchResults` object.
+
+    Parameters
+    ----------
+    search_result : list of model.MinimalSearchResults
+        The results, one entry per question.
+    nb_sources : int
+        Number of sources requested per question, stored as `k`.
+
+    Returns
+    -------
+    model.StudentSearchResults
+        The object containing the results and `k`.
+    """
+
+    return model.StudentSearchResults(search_results=search_result, k=nb_sources)
 
 
 def search_pipeline(
     query: list[model.UnansweredQuestion], k: int, save_path: str = ""
 ) -> model.StudentSearchResults | None:
+    """
+    Retrieve the top chunks for a list of questions.
+
+    The chunks are loaded from ``data/processed/chunks.json``, tokenized,
+    then ranked with BM25 for each question. The results are saved only if
+    `save_path` is not empty.
+
+    Parameters
+    ----------
+    query : list of model.UnansweredQuestion
+        The questions to search for.
+    k : int
+        Maximum number of chunks to retrieve per question.
+    save_path : str, optional
+        Path of the JSON file for the results. Default is an empty string,
+        which disables saving.
+
+    Returns
+    -------
+    model.StudentSearchResults or None
+        The search results, or None if a `FileNotFoundError` or
+        `PermissionError` occurs. The error is printed.
+
+    Raises
+    ------
+    ZeroDivisionError
+        If the chunk file contains an empty array.
+    json.JSONDecodeError
+        If the chunk file is not valid JSON.
+    """
+
     sources: list[model.MinimalSource] = []
 
     try:
@@ -88,18 +176,16 @@ def search_pipeline(
             [source.token_len for source in sources]
         ) / len(sources)
 
-        search_results: list[model.MinimalSearchResults] = (
-            create_all_search_results(
-                query,
-                sources,
-                doc_freq,
-                average_chunk_token_lenght,
-                k,
-            )
+        search_results: list[model.MinimalSearchResults] = create_all_search_results(
+            query,
+            sources,
+            doc_freq,
+            average_chunk_token_lenght,
+            k,
         )
 
-        student_results: model.StudentSearchResults = (
-            create_Student_search_results(search_results, k)
+        student_results: model.StudentSearchResults = create_Student_search_results(
+            search_results, k
         )
 
         if save_path:
@@ -118,6 +204,28 @@ def search_pipeline(
 def answer_pipeline(
     query: list[model.UnansweredQuestion], k: int, is_api: bool = False
 ) -> None | str:
+    """
+    Retrieve sources and generate an answer for the first question.
+
+    The search pipeline is run on all the questions, but an answer is
+    generated only for the first one. The result is printed as JSON.
+
+    Parameters
+    ----------
+    query : list of model.UnansweredQuestion
+        The questions. Only the first one is answered.
+    k : int
+        Maximum number of chunks to retrieve.
+    is_api : bool, optional
+        If True, the answer is also returned. Default is False.
+
+    Returns
+    -------
+    str or None
+        The generated answer if `is_api` is True and the search succeeds,
+        otherwise None.
+    """
+
     results: model.StudentSearchResults | None = search_pipeline(query, k)
     answer_list: list[MinimalAnswer] = []
 
@@ -133,9 +241,7 @@ def answer_pipeline(
         )
 
         results_answer: model.StudentSearchResultsAndAnswer = (
-            model.StudentSearchResultsAndAnswer(
-                search_results=answer_list, k=k
-            )
+            model.StudentSearchResultsAndAnswer(search_results=answer_list, k=k)
         )
         print(
             results_answer.model_dump_json(
@@ -162,9 +268,28 @@ def answer_pipeline(
     return None
 
 
-def data_answer_pipeline(
-    student_search_results_path: str, save_directory: str
-) -> None:
+def data_answer_pipeline(student_search_results_path: str, save_directory: str) -> None:
+    """
+    Generate an answer for every question of a search results file.
+
+    For each question, the context is built by concatenating the texts of
+    its retrieved sources. The questions, sources and answers are then
+    saved to a JSON file. A progress bar is displayed.
+
+    Parameters
+    ----------
+    student_search_results_path : str
+        Path to a JSON search results file, with the keys
+        ``"search_results"`` and ``"k"``.
+    save_directory : str
+        Despite its name, the path of the output file, not of a directory.
+
+    Notes
+    -----
+    `json.JSONDecodeError`, `PermissionError` and `FileNotFoundError` are
+    caught and printed instead of being raised.
+    """
+
     search_results: dict
     answer_list: list[MinimalAnswer] = []
 
@@ -172,9 +297,7 @@ def data_answer_pipeline(
         with open(student_search_results_path, "r") as file:
             search_results = json.load(file)
 
-        iterator = tqdm(
-            search_results["search_results"], desc="Answering question..."
-        )
+        iterator = tqdm(search_results["search_results"], desc="Answering question...")
 
         for result in iterator:
             sources: str = ""
@@ -182,9 +305,7 @@ def data_answer_pipeline(
             for source in result["retrieved_sources"]:
                 sources += source["text"]
 
-            answer: str = gen.generate_answer(
-                result["question"], None, sources
-            )
+            answer: str = gen.generate_answer(result["question"], None, sources)
             answer_list.append(
                 model.MinimalAnswer(
                     question_id=result["question_id"],
@@ -203,10 +324,7 @@ def data_answer_pipeline(
         transfo.search_results_to_json(results_answer, save_directory)
 
     except json.JSONDecodeError as e:
-        print(
-            f"{student_search_results_path} is not in a correct"
-            f" json syntax!: {e}"
-        )
+        print(f"{student_search_results_path} is not in a correct json syntax!: {e}")
     except PermissionError as e:
         print(e)
     except FileNotFoundError as e:

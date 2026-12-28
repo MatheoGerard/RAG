@@ -9,6 +9,15 @@ import rag.pipeline as pipe
 
 
 class AskRequest(BaseModel):
+    """
+    Request body for asking a question.
+
+    Attributes
+    ----------
+    question : str
+        The question to answer.
+    """
+
     question: str
 
 
@@ -21,11 +30,39 @@ app.mount("/static", StaticFiles(directory=folder), name="static")
 
 @app.get("/")
 def load_home() -> FileResponse:
+    """
+    Serve the home page.
+
+    Returns
+    -------
+    FileResponse
+        The `index.html` file located in `folder`.
+    """
+
     return FileResponse(folder / "index.html")
 
 
 @app.post("/ask")
 def ask_query(js_load: model.UnansweredQuestion) -> dict[str, str]:
+    """
+    Answer a question submitted to the `/ask` endpoint.
+
+    A new `UnansweredQuestion` is built from the question text only, then
+    passed to the answer pipeline.
+
+    Parameters
+    ----------
+    js_load : model.UnansweredQuestion
+        The request body. Only its `question` field is used.
+
+    Returns
+    -------
+    dict of str to str
+        A dictionary with the keys ``"question_id"``, ``"question"`` and
+        ``"answer"``. The answer is ``"Not found"`` if the pipeline
+        returns None.
+    """
+
     question_obj = model.UnansweredQuestion(question=js_load.question)
     answer: str | None = pipe.answer_pipeline([question_obj], 5, True)
 
@@ -45,4 +82,13 @@ def ask_query(js_load: model.UnansweredQuestion) -> dict[str, str]:
 
 @app.get("/ping")
 def ping() -> dict[str, str]:
+    """
+    Check that the server is running.
+
+    Returns
+    -------
+    dict of str to str
+        The dictionary ``{"status": "ok"}``.
+    """
+
     return {"status": "ok"}

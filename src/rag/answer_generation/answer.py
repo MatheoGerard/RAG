@@ -10,6 +10,32 @@ def generate_answer(
     search_result: model.StudentSearchResults | None,
     sources_found: str | None,
 ) -> Any:
+    """
+    Generate an answer to a query from the provided context using an LLM.
+
+    The Qwen/Qwen3-0.6B tokenizer and model are loaded on each call. The
+    context is built from the retrieved sources in `search_result`, or
+    taken from `sources_found` if the latter is a non-empty string. The
+    answer is limited to 100 new tokens and is also printed to standard
+    output.
+
+    Parameters
+    ----------
+    query : str
+        The question to answer.
+    search_result : model.StudentSearchResults or None
+        Search results whose retrieved source texts are concatenated to
+        form the context. Ignored if `sources_found` is a non-empty string.
+    sources_found : str or None
+        Preassembled context. If non-empty, it takes precedence over
+        `search_result`.
+
+    Returns
+    -------
+    str
+        The decoded answer, without special tokens or leading and trailing
+        newlines.
+    """
 
     model_name = "Qwen/Qwen3-0.6B"
     d_type = torch.float32
@@ -53,16 +79,14 @@ def generate_answer(
     model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
 
     generated_ids = model.generate(**model_inputs, max_new_tokens=100)
-    output_ids = generated_ids[0][len(model_inputs.input_ids[0]):].tolist()
+    output_ids = generated_ids[0][len(model_inputs.input_ids[0]) :].tolist()
 
     try:
         index = len(output_ids) - output_ids[::-1].index(151668)
     except ValueError:
         index = 0
 
-    content = tokenizer.decode(
-        output_ids[index:], skip_special_tokens=True
-    ).strip("\n")
+    content = tokenizer.decode(output_ids[index:], skip_special_tokens=True).strip("\n")
 
     print("content:", content)
     return content

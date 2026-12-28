@@ -5,6 +5,33 @@ from rag.models import UnansweredQuestion as UQ
 
 
 def define_questions(question_json: Path) -> list[UQ]:
+    """
+    Load the questions of a JSON dataset.
+
+    Only the ID and text of each question are read; answers and sources
+    are ignored.
+
+    Parameters
+    ----------
+    question_json : Path
+        Path to a JSON file with a ``"rag_questions"`` list, whose items
+        have the keys ``"question_id"`` and ``"question"``.
+
+    Returns
+    -------
+    list of UQ
+        The questions, in the same order as in the file.
+
+    Raises
+    ------
+    OSError
+        If the file cannot be opened or read.
+    json.JSONDecodeError
+        If the file does not contain valid JSON.
+    KeyError
+        If an expected key is missing.
+    """
+
     questions: dict[str, list[dict[str, str]]]
     content: str = ""
     return_questions: list[UQ] = []
