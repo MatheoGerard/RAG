@@ -117664,6 +117664,214 @@
     "text": "## 4. Sample RAG Test Questions\n\n- *What spirulina ratio is recommended to limit dust?* (`12%`)\n- *Which cartridge code should be replaced for a metallic odor?* (`FC-09`)\n"
   },
   {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "*This project has been created as part of the 42 curriculum by mgerard.*",
+    "part": 0,
+    "first_character_index": 0,
+    "last_character_index": 74,
+    "text": "*This project has been created as part of the 42 curriculum by mgerard.*\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "# Fly-In",
+    "part": 0,
+    "first_character_index": 74,
+    "last_character_index": 84,
+    "text": "# Fly-In\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Description",
+    "part": 0,
+    "first_character_index": 84,
+    "last_character_index": 1139,
+    "text": "## Description\n\n**Fly-In** is a drone routing simulation with a graphical interface.\n\nA fleet of drones starts in a single **start hub** and must reach a single **end hub** through a network of zones (hubs) linked by connections. The goal is to move **all** drones to the end in as few simulation turns as possible, while respecting the constraints of the map:\n\n- every hub has a maximum number of drones that can be in it at the same time (`max_drones`);\n- every connection has a maximum number of drones that can use it in the same turn (`max_link_capacity`);\n- every zone has a type that changes how it can be crossed (`normal`, `priority`, `restricted`, `blocked`).\n\nThe project is split in two parts:\n\n1. **A parser and a path planner** that read a map file, validate it and compute, for every drone, the exact sequence of hubs it follows turn after turn.\n2. **A pygame visualizer** that displays the map and plays the computed solution (automatically or turn by turn), with menus, one theme per difficulty level, music and smooth drone animations.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Features",
+    "part": 0,
+    "first_character_index": 1139,
+    "last_character_index": 1685,
+    "text": "### Features\n\n- Strict map parser with explicit error messages (invalid metadata, duplicated connections, unknown zone type, several start/end hubs, ...).\n- Multi-drone planner that handles hub capacity, link capacity, restricted zones, priority zones and blocked zones.\n- 10 ready-to-use maps in 4 difficulty levels (easy, medium, hard, challenger).\n- Interactive visualizer: menus, themed backgrounds, colored hubs, turn counter, hover information, play / pause / step-by-step modes, fullscreen.\n- Turn-by-turn textual output of the solution.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Instructions",
+    "part": 0,
+    "first_character_index": 1685,
+    "last_character_index": 1702,
+    "text": "## Instructions\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Requirements",
+    "part": 0,
+    "first_character_index": 1702,
+    "last_character_index": 2012,
+    "text": "### Requirements\n\n- Python **3.12**\n- [uv](https://docs.astral.sh/uv/) (dependency manager)\n- A graphical environment and an audio output (the game opens a window and plays music with `pygame.mixer`)\n- Dependencies (installed automatically by `uv`): `pygame >= 2.6.1`, `pydantic >= 2.13.5`, `parse >= 1.22.2`\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Installation",
+    "part": 0,
+    "first_character_index": 2012,
+    "last_character_index": 2077,
+    "text": "### Installation\n\n```bash\nmake install     # runs `uv sync`\n```\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Execution",
+    "part": 0,
+    "first_character_index": 2077,
+    "last_character_index": 2622,
+    "text": "### Execution\n\nRun everything **from the root of the repository** (maps, textures and sounds are loaded with relative paths):\n\n```bash\nmake run         # plays an animated ASCII banner, then runs `uv run python -m src`\n```\n\nOther useful rules:\n\n```bash\nmake debug       # runs the program under pdb\nmake lint        # flake8 + mypy (strict flags)\nmake clean       # removes __pycache__, .pyc, .mypy_cache and .pytest_cache\n```\n\n> `make lint` needs `flake8` and `mypy`. If they are not installed in your environment: `uv add --dev flake8 mypy`.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Controls",
+    "part": 0,
+    "first_character_index": 2622,
+    "last_character_index": 3087,
+    "text": "### Controls\n\n| Screen | Key | Action |\n| --- | --- | --- |\n| Menus | `Up` / `Down` | Change the selection (PLAY / QUIT, difficulty, map) |\n| Menus | `Enter` | Validate |\n| Menus and map | `Esc` | Go back one screen |\n| Any screen | `Space` | Toggle fullscreen |\n| Map | `P` | Start / stop the automatic simulation (1 turn every 0.5 s) |\n| Map (not playing) | `Up` | Play the next turn manually |\n| Map | mouse over a hub | Show `name current_drones/max_drones` |\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Project structure",
+    "part": 0,
+    "first_character_index": 3087,
+    "last_character_index": 4269,
+    "text": "### Project structure\n\n```\n.\n├── Makefile\n├── banner.txt              # ASCII art displayed by `make run`\n├── pyproject.toml / uv.lock\n├── maps/                   # easy / medium / hard / challenger map files\n├── sound/                  # one music track per difficulty + menu music\n├── textures/               # menus, backgrounds, buttons, drone sprite\n└── src/\n    ├── __main__.py         # entry point and main loop\n    └── fly_in/\n        ├── maps_parser.py  # reads and validates map files\n        ├── hub.py          # Hub model (zone type, capacity, cost, position)\n        ├── connexion.py    # Connexion model (link + link capacity)\n        ├── map_class.py    # Map: hubs, links, drones, start / end validation\n        ├── simulation_init.py  # parser -> Map\n        ├── drone.py        # Drone: path planning + movement + animation\n        ├── display.py      # all the drawing code (Visualization)\n        ├── play_mode.py    # automatic turn timer\n        ├── input.py        # keyboard and mouse handling\n        ├── main_menu.py    # menu buttons and selections\n        ├── game_state.py   # which screen is active\n        └── sound_player.py # music selection\n```\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Map format (input)",
+    "part": 0,
+    "first_character_index": 4269,
+    "last_character_index": 5244,
+    "text": "## Map format (input)\n\nA map is a text file. Lines starting with `#` are comments.\n\n```\nnb_drones: <int>                                  # must be the first line\n\nstart_hub: <name> <x> <y> [metadata]\nhub:       <name> <x> <y> [metadata]\nend_hub:   <name> <x> <y> [metadata]\n\nconnection: <name_a>-<name_b> [max_link_capacity=<int>]\n```\n\nHub metadata (all optional, separated by spaces, between brackets):\n\n| Key | Default | Meaning |\n| --- | --- | --- |\n| `zone` | `normal` | `normal` (1 turn), `priority` (1 turn, preferred), `restricted` (2 turns), `blocked` (cannot be entered) |\n| `color` | `none` | Display color of the hub (any pygame color name, or `none` / `rainbow`) |\n| `max_drones` | `1` | Maximum number of drones in the hub at the same time |\n\nOther rules: hub names cannot contain `-`, a connection cannot be declared twice, there must be exactly one start and one end hub, and `max_link_capacity` defaults to `1`. The start and end hubs can hold every drone.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Algorithm and implementation strategy",
+    "part": 0,
+    "first_character_index": 5244,
+    "last_character_index": 5286,
+    "text": "## Algorithm and implementation strategy\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Problem modeling",
+    "part": 0,
+    "first_character_index": 5286,
+    "last_character_index": 6083,
+    "text": "### Problem modeling\n\nThe map is an undirected graph: hubs are vertices, connections are edges. Moving to a zone costs a number of **turns**:\n\n| Zone | Cost (`Hub.define_cost`) | Duration in turns |\n| --- | --- | --- |\n| `normal` | `1.0` | 1 |\n| `restricted` | `2.0` | 2 |\n| `priority` | `0.999999` | 1 (`max(1, int(cost))`) |\n| `blocked` | `inf` | never entered |\n\nThe `priority` cost is intentionally *slightly lower* than a normal zone. Durations are rounded to whole turns, but the planner also uses priority zones as a **tie-breaker** (see below).\n\nBecause drones must wait for each other (capacities), the problem is not a simple shortest path: the position of a drone depends on **time**. The planner therefore searches in a **time-expanded graph**, where a state is a pair `(turn, hub)`.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Planning drone by drone (prioritized planning)",
+    "part": 0,
+    "first_character_index": 6083,
+    "last_character_index": 7704,
+    "text": "### Planning drone by drone (prioritized planning)\n\n`Drone.dijsktra` plans one drone at a time, and all drones share one **reservation table** (`occupancy`):\n\n- `occupancy[(turn, hub)]` = number of drones in `hub` at `turn`;\n- `occupancy[(turn, hub_a, hub_b)]` = number of drones that start using the link at `turn`.\n\nFor each drone, in order:\n\n1. **Search.** A Dijkstra search runs on states `(turn, hub)`. From a state, a drone can either **wait** one turn in the same hub, or **move** to a neighbor (taking 1 or 2 turns depending on the zone). Blocked zones are skipped.\n2. **Capacity checks.** A transition is allowed only if the destination hub is not full at the arrival turn (`occupancy < max_drone`, ignored for start and end) and if the link is not full (`occupancy < max_link_capacity`).\n3. **Priority queue order.** States are popped from a heap ordered by `(turn, -priority_score)`: the earliest turn first, and among equal turns the path that crossed the most `priority` zones. The first time the end hub is popped, the earliest possible arrival has been found.\n4. **Reconstruction.** The path is rebuilt from `came_from` and converted into a **timeline** (`true_way`): one entry per turn, either a hub name or `a-b` while the drone is on the way through a restricted link.\n5. **Reservation.** The hubs and links used by this drone are added to `occupancy`, so the next drones automatically avoid them or wait.\n\nDrones are identical and start together, so the first drone gets the best route and the following ones naturally spread over alternative routes or wait at the start when everything is saturated.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Why this approach?",
+    "part": 0,
+    "first_character_index": 7704,
+    "last_character_index": 8181,
+    "text": "### Why this approach?\n\n- **Correct by construction**: the reservation table guarantees that no capacity is ever exceeded, including the \"wait\" moves.\n- **Simple and fast**: one search per drone over at most `max_turn × hubs` states (`max_turn = 500`). The hardest provided map is solved in about 0.1 s.\n- **Handles all zone types** with a single model (waiting, 2-turn moves, blocked and priority zones).\n- **Deterministic**, which makes the output easy to test and compare.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Limits",
+    "part": 0,
+    "first_character_index": 8181,
+    "last_character_index": 8492,
+    "text": "### Limits\n\n- Planning drone by drone is a *greedy* heuristic: the result depends on the order of the drones and is not guaranteed to be globally optimal (more advanced approaches exist, see Resources).\n- If no path exists within `max_turn`, the program prints `No path available` and the drone does not move.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Results on the provided maps",
+    "part": 0,
+    "first_character_index": 8492,
+    "last_character_index": 8964,
+    "text": "### Results on the provided maps\n\n| Map | Drones | Turns |\n| --- | --- | --- |\n| easy / 01_linear_path | 2 | 4 |\n| easy / 02_simple_fork | 4 | 4 |\n| easy / 03_basic_capacity | 4 | 4 |\n| medium / 01_dead_end_trap | 5 | 8 |\n| medium / 02_circular_loop | 6 | 10 |\n| medium / 03_priority_puzzle | 5 | 6 |\n| hard / 01_maze_nightmare | 8 | 13 |\n| hard / 02_capacity_hell | 12 | 16 |\n| hard / 03_ultimate_challenge | 15 | 26 |\n| challenger / 01_the_impossible_dream | 25 | 43 |\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Visual representation",
+    "part": 0,
+    "first_character_index": 8964,
+    "last_character_index": 10740,
+    "text": "## Visual representation\n\nThe visualizer is built with pygame (1920×1080 window, 60 FPS). It makes the simulation easy to follow and to debug:\n\n- **Menus and themes.** A main menu, a difficulty selection and a map selection lead to the simulation. Each difficulty has its own music, and each map has its own background, so the player always knows where they are.\n- **Automatic scaling.** Hub coordinates are scaled to the window using the bounding box of the map (with a one-cell margin), so any map fits the screen. The `y` axis points up, like on a regular graph.\n- **Colored hubs and visible links.** Hubs use the `color` given in the map file, which makes zone roles (bottleneck, priority path, ...) readable at a glance. Connections are drawn as white lines.\n- **Smooth drone animation.** Drones glide from one hub to the next instead of teleporting. The display position (`render_position`) is moved toward the logical position with a frame-rate independent exponential smoothing (`ANIMATION_SPEED`), so the animation also works with fast manual stepping.\n- **Restricted zones.** A drone crossing a restricted link is drawn halfway on the link during its first turn, then arrives at the hub on the second turn.\n- **No hidden drones.** When several drones share the same hub, they are laid out on a small grid around it instead of being drawn on top of each other.\n- **Turn counter.** `turn/total` is displayed in the top-left corner.\n- **Hover information.** Moving the mouse over a hub displays its name and its occupancy (`current/max`).\n- **Two playback modes.** `P` plays the simulation automatically (one turn every 0.5 s, `TURN_DURATION` in `play_mode.py`); when paused, `Up` advances turn by turn to inspect a situation in detail.\n- **Fullscreen** with `Space`.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Example",
+    "part": 0,
+    "first_character_index": 10740,
+    "last_character_index": 10752,
+    "text": "## Example\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Input: `maps/easy/03_basic_capacity.txt`",
+    "part": 0,
+    "first_character_index": 10752,
+    "last_character_index": 10802,
+    "text": "### Input: `maps/easy/03_basic_capacity.txt`\n\n```\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "# Easy Level 3: Basic capacity management",
+    "part": 0,
+    "first_character_index": 10802,
+    "last_character_index": 11177,
+    "text": "# Easy Level 3: Basic capacity management\nnb_drones: 4\n\nstart_hub: start 0 0 [color=green]\nhub: bottleneck 1 0 [color=orange max_drones=2]\nhub: wide_area 2 0 [color=blue max_drones=3]\nend_hub: goal 3 0 [color=red]\n\nconnection: start-bottleneck [max_link_capacity=4]\nconnection: bottleneck-wide_area [max_link_capacity=4]\nconnection: wide_area-goal [max_link_capacity=4]\n```\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Expected output",
+    "part": 0,
+    "first_character_index": 11177,
+    "last_character_index": 11696,
+    "text": "### Expected output\n\nThe solution is appended to `output.txt` in the current directory when the map is loaded. There is one line per turn, and each token is `D<drone>-<destination>`. A drone that does not move in a turn is not listed.\n\n```\nD0-bottleneck D1-bottleneck\nD0-wide_area D1-wide_area D2-bottleneck D3-bottleneck\nD0-goal D1-goal D2-wide_area D3-wide_area\nD2-goal D3-goal\nTotal : 4 tours\n```\n\n`bottleneck` only holds 2 drones, so D2 and D3 wait at the start for one turn: 4 turns are the minimum for this map.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Example with a restricted and a priority zone: `maps/medium/03_priority_puzzle.txt`",
+    "part": 0,
+    "first_character_index": 11696,
+    "last_character_index": 12461,
+    "text": "### Example with a restricted and a priority zone: `maps/medium/03_priority_puzzle.txt`\n\n```\nD0-fast_junction D2-start-slow_path1\nD0-fast_path D1-fast_junction D2-slow_path1 D4-start-slow_path1\nD0-merge_point D1-fast_path D2-slow_path2 D3-fast_junction D4-slow_path1\nD0-goal D1-merge_point D2-merge_point D3-fast_path D4-slow_path2\nD1-goal D2-goal D3-merge_point D4-merge_point\nD3-goal D4-goal\nTotal : 6 tours\n```\n\nA token with two hub names, like `D2-start-slow_path1`, means that the drone is **in transit on the link** `start-slow_path1`: that is how a restricted zone (2 turns) shows up in the output. The priority path (`fast_junction`, `fast_path`) is used by D0, D1 and D3, while D2 and D4 take the longer restricted path because the fast one is saturated.\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "## Resources",
+    "part": 0,
+    "first_character_index": 12461,
+    "last_character_index": 12475,
+    "text": "## Resources\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### References",
+    "part": 0,
+    "first_character_index": 12475,
+    "last_character_index": 13382,
+    "text": "### References\n\n- [Dijkstra's algorithm: Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)\n- [Introduction to A\\*: Red Blob Games](https://www.redblobgames.com/pathfinding/a-star/introduction.html), graph search and priority queues explained visually\n- D. Silver, *Cooperative Pathfinding*, AIIDE 2005: reservation tables and time-expanded search for several agents (the idea behind the planner)\n- R. Stern et al., *Multi-Agent Pathfinding: Definitions, Variants, and Benchmarks*, SoCS 2019: overview of multi-agent path finding and of optimal approaches\n- [Python `heapq` documentation](https://docs.python.org/3/library/heapq.html)\n- [pygame documentation](https://www.pygame.org/docs/)\n- [pydantic documentation](https://docs.pydantic.dev/)\n- [`parse` on PyPI](https://pypi.org/project/parse/)\n- [uv documentation](https://docs.astral.sh/uv/)\n- https://en.wikipedia.org/wiki/Graph_theory\n\n"
+  },
+  {
+    "file_path": "data/raw/vllm-0.10.1/uploads/README.md",
+    "name": "### Use of AI",
+    "part": 0,
+    "first_character_index": 13382,
+    "last_character_index": 13690,
+    "text": "### Use of AI\n\nAI (Claude, by Anthropic) was used as an assistant for the following tasks:\n\n- **Makefile**: the animated rainbow ASCII banner displayed by `make run`.\n- **Documentation**: drafting of this README, based on the source code.\n\nAll AI-generated content was reviewed and tested before being kept.\n"
+  },
+  {
     "file_path": "data/raw/vllm-0.10.1/examples/others/logging_configuration.md",
     "name": "# Logging Configuration",
     "part": 0,

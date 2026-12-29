@@ -2,6 +2,7 @@ const inputEl = document.getElementById("query");
 const sendBtn = document.getElementById("send");
 const uploadBtn = document.getElementById("uploadBtn");
 const fileInput = document.getElementById("fileInput");
+const kModeEl = document.getElementById("kMode");
 const previewEl = document.getElementById("answer_zone");
 
 function createMessage(className, text) {
@@ -34,9 +35,11 @@ async function sendQuestion() {
 	sendBtn.disabled = true;
 
 	const loadingEl = createLoadingMessage();
+	const parsedK = kModeEl ? Number.parseInt(kModeEl.value, 10) : 5;
+	const k = Number.isFinite(parsedK) && parsedK > 0 ? parsedK : 5;
 
 	try {
-		const response = await fetch("/ask", {
+		const response = await fetch(`/ask?k=${encodeURIComponent(k)}`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ question: text })
