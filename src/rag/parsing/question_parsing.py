@@ -1,5 +1,4 @@
 import json
-from os import name
 from pathlib import Path
 
 from rag.models import UnansweredQuestion as UQ
