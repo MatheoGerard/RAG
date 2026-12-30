@@ -1,11 +1,10 @@
-from typing import Annotated
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, File, HTTPException, UploadFile, Query
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-
 import rag.models as model
 import rag.pipeline as pipe
 

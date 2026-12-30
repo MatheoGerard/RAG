@@ -82,8 +82,8 @@ def generate_answer(
     )
     model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
 
-    generated_ids = model.generate(**model_inputs, max_new_tokens=100)
-    output_ids = generated_ids[0][len(model_inputs.input_ids[0]) :].tolist()
+    generated_ids = model.generate(**model_inputs, max_new_tokens=32768)
+    output_ids = generated_ids[0][len(model_inputs.input_ids[0]):].tolist()
 
     try:
         index = len(output_ids) - output_ids[::-1].index(151668)

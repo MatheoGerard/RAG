@@ -6,7 +6,6 @@ import rag.BM25 as bm25
 import rag.answer_generation as gen
 import rag.indexing as idx
 import rag.models as model
-from rag.models.models import MinimalAnswer
 import rag.output_transformer as transfo
 
 
@@ -199,6 +198,10 @@ def search_pipeline(
 
     except FileNotFoundError as e:
         print(e)
+        print(
+            "Use the index 'make index <CHUNK_SIZE=x>' "
+            "command to create this file."
+        )
         return None
     except PermissionError as e:
         print(e)
@@ -231,7 +234,7 @@ def answer_pipeline(
     """
 
     results: model.StudentSearchResults | None = search_pipeline(query, k)
-    answer_list: list[MinimalAnswer] = []
+    answer_list: list[model.MinimalAnswer] = []
 
     if results:
         answer: str = gen.generate_answer(query[0], results, None)
@@ -299,7 +302,7 @@ def data_answer_pipeline(
     """
 
     search_results: dict
-    answer_list: list[MinimalAnswer] = []
+    answer_list: list[model.MinimalAnswer] = []
 
     try:
         with open(student_search_results_path, "r") as file:

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import rag.evaluate as eval
 import rag.models as model
-import rag.parsing as parsing
+import rag.parsing as pars
 import rag.pipeline as pipe
 
 
@@ -74,8 +74,8 @@ class RagCli:
         """
 
         try:
-            questions: list[model.UnansweredQuestion] = (
-                parsing.define_questions(Path(dataset_path))
+            questions: list[model.UnansweredQuestion] = pars.define_questions(
+                Path(dataset_path)
             )
             pipe.search_pipeline(questions, k, save_directory)
         except ValueError as e:

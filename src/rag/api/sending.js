@@ -51,11 +51,11 @@ async function sendQuestion() {
 			: JSON.stringify(data.answer, null, 2);
 
 		loadingEl.classList.remove("msg-loading");
-		loadingEl.textContent = response.ok ? answer : `Erreur : ${data.detail ?? answer}`;
+		loadingEl.textContent = response.ok ? answer : `Error : ${data.detail ?? answer}`;
 	} catch (err) {
 		loadingEl.classList.remove("msg-loading");
 		loadingEl.classList.add("msg-error");
-		loadingEl.textContent = "Erreur réseau : " + err.message;
+		loadingEl.textContent = "Network error: " + err.message;
 	} finally {
 		sendBtn.disabled = false;
 		previewEl.scrollTop = previewEl.scrollHeight;
@@ -86,15 +86,15 @@ async function uploadFiles(files) {
 		statusEl.classList.remove("msg-loading");
 
 		if (response.ok) {
-			statusEl.textContent = `Fichier(s) ajouté(s) : ${data.saved.join(", ")}`;
+			statusEl.textContent = `File added to database: ${data.saved.join(", ")}`;
 		} else {
 			statusEl.classList.add("msg-error");
-			statusEl.textContent = `Erreur upload : ${data.detail ?? response.status}`;
+			statusEl.textContent = `Upload error: ${data.detail ?? response.status}`;
 		}
 	} catch (err) {
 		statusEl.classList.remove("msg-loading");
 		statusEl.classList.add("msg-error");
-		statusEl.textContent = "Erreur réseau : " + err.message;
+		statusEl.textContent = "Network error: " + err.message;
 	} finally {
 		uploadBtn.disabled = false;
 		fileInput.value = "";

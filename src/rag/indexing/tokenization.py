@@ -1,10 +1,10 @@
-import Stemmer
 from collections import Counter
 import re
 import unicodedata
 
 from tqdm import tqdm
 
+import Stemmer
 from rag.models import MinimalSource
 
 _STEMMER = Stemmer.Stemmer("english")
