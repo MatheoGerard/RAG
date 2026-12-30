@@ -213,8 +213,21 @@ def create_json_file(
 
     all_chunks = py_chunks + md_chunks
 
-    with open(output_path, "a") as f:
-        f.write(json.dumps(all_chunks, indent=2, ensure_ascii=False))
+    try:
+        with open(output_path, "a") as f:
+            f.write(json.dumps(all_chunks, indent=2, ensure_ascii=False))
+    except FileNotFoundError as e:
+        print(e)
+        print(
+            "Use these commands tu create output directory 'mkdir -p "
+            "data/processed "
+            "data/output/search_results data/output/search_results_and_answer'"
+            "or use 'make setup'"
+        )
+    except PermissionError as e:
+        print(e)
+    except IsADirectoryError as e:
+        print(e)
 
 
 def create_sources(json_file_content: str) -> list[MinimalSource]:

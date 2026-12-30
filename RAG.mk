@@ -8,6 +8,9 @@ export HF_HOME ?= $(RAG_WORK_DIR)/hf-cache
 install:
 	uv sync
 
+setup:
+	mkdir -p data/raw data/processed data/output/search_results data/output/search_results_and_answer
+
 api:
 	uv run uvicorn src.rag.api.setup_api:app --reload --port 8000
 

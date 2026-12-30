@@ -40,7 +40,7 @@ It can be used through `make`, a command-line interface or a small web API.
 
 ```bash
 make install
-mkdir -p data/processed data/output/search_results data/output/search_results_and_answer
+mkdir -p data/raw data/processed data/output/search_results data/output/search_results_and_answer
 ```
 
 The Makefile stores the uv cache, the virtual environment and the Hugging Face models in `/sgoinfre/students/$USER/rag_cache`, to save space in the home directory. Outside the 42 computers, choose another location:
@@ -157,7 +157,6 @@ A retrieved source counts as correct if it comes from the expected file and its 
 | Documentation dataset | Recall score |
 | --- | --- |
 | Public | 0.85 |
-| Private | 0.80 (target: 80%) |
 
 These results were obtained by tuning `k1` and `b`.
 
@@ -181,24 +180,6 @@ Current performance costs:
 - **Long definitions and sections:** handled by splitting them with an overlap.
 
 ## Example usage
-
-### Full evaluation on a dataset
-
-```bash
-make index
-make search_dataset K=10
-make evaluate
-make answer_dataset
-```
-
-Use `K=10` to get all four scores: with fewer retrieved sources, recall@10 (and recall@5 below 5) is not computed.
-
-To use another dataset, override the paths:
-
-```bash
-make search_dataset K=10 SEARCH_PATH=<questions.json> SAVE_SEARCH_PATH=<results.json>
-make evaluate SAVE_SEARCH_PATH=<results.json> ANSWER_PATH=<answered.json>
-```
 
 ### Search results format
 
