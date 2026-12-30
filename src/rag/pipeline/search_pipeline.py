@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from tqdm import tqdm
 
@@ -131,7 +132,10 @@ def create_Student_search_results(
 
 
 def search_pipeline(
-    query: list[model.UnansweredQuestion], k: int, save_path: str = ""
+    query: list[model.UnansweredQuestion],
+    k: int,
+    save_path: str = "",
+    name_file: str = "",
 ) -> model.StudentSearchResults | None:
     """
     Retrieve the top chunks for a list of questions.
@@ -191,8 +195,29 @@ def search_pipeline(
             create_Student_search_results(search_results, k)
         )
 
-        if save_path:
-            transfo.search_results_to_json(student_results, save_path)
+        if save_path and name_file:
+            final_save_path: str = save_path + "/" + name_file
+            transfo.search_results_to_json(student_results, final_save_path)
+        else:
+            print(
+                student_results.model_dump_json(
+                    indent=4,
+                    exclude={
+                        "search_results": {
+                            "__all__": {
+                                "retrieved_sources": {
+                                    "__all__": {
+                                        "name",
+                                        "part",
+                                        "token_freq",
+                                        "token_len",
+                                    }
+                                }
+                            }
+                        }
+                    },
+                )
+            )
 
         return student_results
 
@@ -278,7 +303,7 @@ def answer_pipeline(
 
 
 def data_answer_pipeline(
-    student_search_results_path: str, save_directory: str
+    student_search_results_path: Path, save_directory: str
 ) -> None:
     """
     Generate an answer for every question of a search results file.
@@ -336,7 +361,10 @@ def data_answer_pipeline(
             )
         )
 
-        transfo.search_results_to_json(results_answer, save_directory)
+        final_save_path: str = (
+            save_directory + "/" + student_search_results_path.name
+        )
+        transfo.search_results_to_json(results_answer, final_save_path)
 
     except json.JSONDecodeError as e:
         print(
@@ -346,4 +374,6 @@ def data_answer_pipeline(
     except PermissionError as e:
         print(e)
     except FileNotFoundError as e:
+        print(e)
+    except IsADirectoryError as e:
         print(e)

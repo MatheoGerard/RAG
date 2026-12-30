@@ -1,10 +1,11 @@
 import json
+from os import name
 from pathlib import Path
 
 from rag.models import UnansweredQuestion as UQ
 
 
-def define_questions(question_json: Path) -> list[UQ]:
+def define_questions(question_json: Path) -> tuple[list[UQ], str]:
     """
     Load the questions of a JSON dataset.
 
@@ -54,4 +55,4 @@ def define_questions(question_json: Path) -> list[UQ]:
     except FileNotFoundError as e:
         raise ValueError(e)
 
-    return return_questions
+    return (return_questions, question_json.name)

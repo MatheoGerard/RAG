@@ -51,48 +51,35 @@ make install RAG_WORK_DIR=$HOME/.cache/rag
 
 Pass the same value to the following `make` commands. The model is downloaded the first time an answer is generated.
 
-### Quick start
-
-```bash
-make index
-make search QUERY="How do I configure the server?"
-make answer QUERY="How do I configure the server?"
-```
-
 ### Makefile rules
 
 | Rule | Purpose |
 | --- | --- |
 | `install` | Install the dependencies with `uv sync` |
-| `index` | Chunk the files and write `data/processed/chunks.json` |
-| `search` | Retrieve the sources for `QUERY` |
-| `answer` | Answer `QUERY` |
-| `search_dataset` | Retrieve the sources for every question of a dataset |
-| `answer_dataset` | Generate answers from the saved search results |
-| `evaluate` | Compute recall@1, @3, @5 and @10 |
 | `api` | Start the web API on port 8000, with auto-reload |
 | `run` | Clear the terminal and run the CLI without a command |
 | `debug` | Run the program with `pdb` |
 | `clean` | Remove Python, mypy and pytest caches |
 | `lint` | Run `flake8` and `mypy` (`flake8` errors do not stop the rule) |
 
-### Variables
-
-Any variable can be overridden on the command line.
-
-| Variable | Default |
-| --- | --- |
-| `CHUNK_SIZE` | `2000` |
-| `K` | `5` |
-| `QUERY` | `What is the size of belgium?` |
-| `SEARCH_PATH` | `data/datasets/UnansweredQuestions/dataset_docs_public.json` |
-| `ANSWER_PATH` | `data/datasets/AnsweredQuestions/dataset_docs_public.json` |
-| `SAVE_SEARCH_PATH` | `data/output/search_results/dataset_docs_public.json` |
-| `SAVE_ANSWER_PATH` | `data/output/search_results_and_answer/dataset_docs_public.json` |
-
 ### Using the CLI directly
 
-Each rule calls `uv run python -m src <command>`. The environment variables set by the Makefile do not apply to commands typed by hand, which then use uv's default locations.
+Use these commands:
+
+```bash
+uv run python -m src index -max_chunk_size <int>    # Ingest data/raw/ and build the index under data/processed/.
+
+uv run python -m src search <query> -k <int>    # Return the top-k sources for a single query
+
+uv run python -m src search_dataset –dataset_path <path> –k <int> –save_directory <dir>    # Run search over a whole dataset and write a StudentSearchResults JSON file.
+
+uv run python -m src answer <query> –k <int>    # Answer a single query using the retrieved context.
+
+uv run python -m src answer_dataset –student_search_results_path <path> –save_directory <dir>    # Generate answers for a dataset, producing a StudentSearchResultsAndAnswer JSON file.
+
+uv run python -m src evaluate –student_search_results_path <path> –dataset_path <path>    # Report your own recall@k against a ground-truth dataset, for your own testing.
+
+```
 
 ## System architecture
 

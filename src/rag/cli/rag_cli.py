@@ -72,12 +72,12 @@ class RagCli:
         save_directory : str
             Directory passed to the search pipeline for saving the results.
         """
+        questions: list[model.UnansweredQuestion]
+        name_file: str
 
         try:
-            questions: list[model.UnansweredQuestion] = pars.define_questions(
-                Path(dataset_path)
-            )
-            pipe.search_pipeline(questions, k, save_directory)
+            questions, name_file = pars.define_questions(Path(dataset_path))
+            pipe.search_pipeline(questions, k, save_directory, name_file)
         except ValueError as e:
             print(e)
 
@@ -95,7 +95,9 @@ class RagCli:
             Directory passed to the answer pipeline for saving the answers.
         """
 
-        pipe.data_answer_pipeline(student_search_results_path, save_directory)
+        pipe.data_answer_pipeline(
+            Path(student_search_results_path), save_directory
+        )
 
     def evaluate(
         self, student_search_results_path: str, dataset_path: str
